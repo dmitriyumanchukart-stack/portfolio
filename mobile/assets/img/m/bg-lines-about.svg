@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1281" viewBox="-405 0 1200 1281" fill="none"><g opacity=".3">
+<g filter="url(#f0)"><path d="M504.571 342.982L600.088 300L610.833 387.159L588.745 665.948L515.914 821.163L333.835 908.321C294.235 972.198 213.484 1099.35 207.276 1096.97C201.067 1094.58 -48.8284 1036.67 -173 1008.02L1.31784 865.339L403.682 741.764L486.065 535.807L504.571 342.982Z" fill="#81F55B"/></g>
+<g filter="url(#f1)"><path d="M426.706 342.982L492.816 300L500.254 387.159L484.966 665.948L434.556 821.163L308.533 908.321C281.125 972.198 225.234 1099.35 220.937 1096.97C216.64 1094.58 43.678 1036.67 -42.2656 1008.02L78.386 865.339L356.877 741.764L413.897 535.807L426.706 342.982Z" fill="#5BA0F5"/></g>
+<g filter="url(#f2)"><path d="M578.594 342.982L674.111 300L684.857 387.159L662.768 665.948L589.937 821.163L407.859 908.321C368.259 972.198 287.508 1099.35 281.299 1096.97C275.09 1094.58 25.1951 1036.67 -98.9766 1008.02L75.3413 865.339L477.705 741.764L560.088 535.807L578.594 342.982Z" fill="#B841EB"/></g>
+<g filter="url(#f3)"><path d="M653.821 342.982L749.338 300L760.083 387.159L737.995 665.948L665.164 821.163L483.085 908.321C443.485 972.198 362.734 1099.35 356.526 1096.97C350.317 1094.58 100.422 1036.67 -23.75 1008.02L150.568 865.339L552.932 741.764L635.315 535.807L653.821 342.982Z" fill="#F5D584"/></g>
+</g><defs>
+<filter id="f0" x="-1000" y="0" width="2400" height="1397" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="150"/></filter>
+<filter id="f1" x="-1000" y="0" width="2400" height="1397" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="150"/></filter>
+<filter id="f2" x="-1000" y="0" width="2400" height="1397" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="150"/></filter>
+<filter id="f3" x="-1000" y="0" width="2400" height="1397" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="150"/></filter>
+</defs></svg>

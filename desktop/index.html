@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" data-site="desktop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../route.js"></script>
+<title>Dmitriy Umanchuk — Product Designer </title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+/* макет 2055 / About 3: фон #E4E4E5, панели #FFFCFA, 24 + corner smoothing 60% (clip-path из main.js) */
+:root{--page:#E4E4E5;--paper:#FFFCFA}
+.app{gap:8px}
+/* минимальная ширина десктопной версии 901px: ниже страница не сжимается, а скроллится по горизонтали (до подключения адаптива) */
+html,body{overflow-x:auto;overflow-y:hidden}
+body{min-width:901px}
+.app{position:absolute;inset:auto;left:0;top:0;width:max(100vw,901px);height:100vh;height:100dvh}
+.modal{min-width:901px}
+.left,.right{border-radius:0}
+.right{background:var(--page);color:var(--ink);--nl:#110C0A;--nr:#110C0A}
+.app[data-page="home"] .right{background:transparent}
+.right[data-nl="light"]{--nl:#fff}
+.right[data-nr="light"]{--nr:#fff}
+.left__title{position:absolute;left:50%;top:223px;width:440px;margin-left:-220px;text-align:center;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;font-size:40px;line-height:44px;letter-spacing:-.04em;color:#110c0a}
+.left__desc{position:absolute;left:50%;top:387px;width:248px;margin-left:-124px;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#877e7b}
+.nav{gap:24px}
+.nav .tick-link,.touch.tick-link{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:18px;letter-spacing:-.04em;text-transform:uppercase}
+.touch.tick-link{letter-spacing:-.04em}
+.player__title,.player__artist{font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.02em}
+/* страницы кейсов */
+.cscroll{position:absolute;inset:0;overflow:hidden}
+.cscroll__inner{position:absolute;left:0;right:0;top:0;padding-bottom:8px;will-change:transform}
+.cb{display:block;position:relative;overflow:hidden;background:#EAEAEA;margin-bottom:10px;width:100%}
+.cb img{display:block;width:100%;height:100%;object-fit:cover}
+.cb--end{margin-bottom:20px}
+.ctxt{display:block;width:578px;padding:0 32px;margin:0 0 20px;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;line-height:18px;letter-spacing:-.02em;color:#98918e}
+.cl__title{position:absolute;left:32px;top:32px;width:458px;font-weight:500;font-size:48px;line-height:52px;letter-spacing:-.04em;color:#1a0902;white-space:nowrap}
+.cl__rows{position:absolute;left:32px;right:32px;top:164px;font-size:14px;line-height:18px}
+.cl__row{display:grid;grid-template-columns:180px 1fr}
+.cl__row+.cl__row{margin-top:28px}
+.cl__k{color:#98918e;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:16px;letter-spacing:-.02em;text-transform:uppercase}
+.cl__v{color:#110c0a;letter-spacing:-.01em;padding-bottom:27px;border-bottom:1px solid #dbd0cc}
+.cl__row:last-child .cl__v{border-bottom-color:#f8f0ee}
+.cb{cursor:pointer}
+.cx{position:absolute;right:16px;bottom:16px;width:38px;height:38px;background:#fff;display:flex;align-items:center;justify-content:center;z-index:6;cursor:pointer}
+.cx svg{display:block}
+.cx:hover svg{animation:cxspin .35s cubic-bezier(.45,0,.2,1)}
+@keyframes cxspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cx:hover svg{animation:none}}
+/* главная: карусель выходит за край панели на весь экран, карточки уезжают за границу окна */
+.app[data-page="home"] .right{overflow:visible;clip-path:none!important}
+.app[data-page="home"] .carousel{top:-8px;height:calc(100% + 16px)}
+/* окно просмотра картинок (макет 1375:14247) */
+.lb{position:fixed;inset:0;z-index:90;background:#161616;opacity:0;visibility:hidden;overflow:hidden;touch-action:none;transition:opacity .28s ease,visibility 0s linear .28s}
+.lb.on{opacity:1;visibility:visible;transition:opacity .28s ease}
+.lb__stage{position:absolute;inset:0;cursor:default;transform:scale(.975);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.lb.on .lb__stage{transform:none}
+.lb__stage.drag{cursor:default}
+.lb__s{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;overflow:hidden;background:#222}
+.lb__s img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.lb__bar{position:absolute;left:50%;bottom:40px;width:min(842px,calc(100% - 48px));transform:translateX(-50%);height:18px;display:flex;align-items:center;justify-content:space-between;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;line-height:18px;letter-spacing:-.02em;color:#fff;pointer-events:none}
+.lb__bar b{font-weight:400;color:#fff}.lb__bar i{font-style:normal;color:#98918e}
+.lb__x{width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;pointer-events:auto}
+/* загрузка */
+#loader{position:fixed;inset:0;z-index:100;background:var(--page);display:flex;align-items:center;justify-content:center;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;transition:opacity .55s ease,visibility 0s linear .55s}
+#loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+#loader .ld{width:168px;color:var(--ink)}
+#loader .ld__row{display:flex;justify-content:space-between;font-size:12px;line-height:16px;letter-spacing:-.12px;margin-bottom:12px}
+#loader .ld__row span:last-child{font-variant-numeric:tabular-nums;color:var(--grey)}
+#loader .ld__bar{display:block;height:2px;border-radius:2px;background:rgba(17,12,10,.1);overflow:hidden}
+#loader .ld__bar b{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left}
+
+/* ===== fig7: свечение главной, SOUND ON, About по макету 3, модалка кейса ===== */
+.glow{position:fixed;right:0;top:0;height:100vh;width:auto;aspect-ratio:1187/832;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:0;display:block;user-select:none}
+.app[data-page="home"] .glow{opacity:1}
+.glow--l{right:auto;left:0;aspect-ratio:1280/1032}
+.app[data-page="home"] .glow--l{opacity:0}
+.app[data-page="about"] .glow--l{opacity:1}
+.app[data-page="about"] .glow:not(.glow--l){opacity:0}
+.app[data-page="about"] .left{background:transparent}
+.lfoot{left:32px;right:32px;bottom:32px;height:36px}
+.snd{position:absolute;left:0;top:9px;height:18px;display:flex;align-items:center;gap:24px;cursor:pointer;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#110c0a;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.snd:focus-visible{outline:2px solid #110c0a;outline-offset:4px}
+.snd__w{position:relative;width:16px;height:18px;flex:none}
+.snd__w i{position:absolute;top:50%;width:1.4545px;height:2.9px;margin-top:-1.45px;border-radius:.727px;background:#110c0a}
+.snd__w i:nth-child(1){left:0}.snd__w i:nth-child(2){left:2.906px}.snd__w i:nth-child(3){left:5.82px}.snd__w i:nth-child(4){left:8.727px}.snd__w i:nth-child(5){left:11.64px}.snd__w i:nth-child(6){left:14.547px}
+.ptoggle{width:70px;height:36px;padding:1.6px;gap:3.2px;background:#F1EDEC;top:0}
+.ptoggle__ind{top:1.6px;height:32px}
+.ptoggle__btn{width:32px;height:32px;font-size:11px;line-height:14px;letter-spacing:-.04em}
+.pixel{background:none}
+.pixel__cap{width:196px;margin-left:-98px;letter-spacing:-.04em}
+.lbl{letter-spacing:-.04em}
+.about__inner{padding:98px 0 32px}
+.about__hero{display:block;margin-bottom:100px}
+.about__title{width:331px;font-size:40px;line-height:44px;letter-spacing:-.03em}
+.sec{padding-bottom:0;margin-bottom:56px}
+.sec::after{display:none}
+.sec--last{margin-bottom:0}
+.val{max-width:384px}
+.val .dim{color:#877e7b}
+/* аватар: карточка 132×132, белая рамка 2px, тень снаружи и inner shadow (макет About 4); клик — «резина» + смена картинки */
+.avatar{position:relative;box-sizing:border-box;width:132px;height:132px;margin-top:40px;border:2px solid #fff;border-radius:24px;overflow:hidden;background:#f0f0f0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;will-change:transform;
+  box-shadow:32px 77px 23px 0 #40404000,20px 49px 21px 0 #40404003,12px 28px 18px 0 #4040400d,5px 12px 13px 0 #40404017,1px 3px 7px 0 #4040401a}
+.avatar:focus-visible{outline:2px solid #110c0a;outline-offset:3px}
+.avatar img{position:absolute;left:-2px;top:-2px;width:132px;height:132px;max-width:none;object-fit:cover;pointer-events:none;-webkit-user-drag:none;visibility:hidden}
+.avatar img.on{visibility:visible}
+.avatar::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 2px 2px 15px 0 rgba(0,0,0,.122);pointer-events:none}
+/* модалка кейса (макеты 2051 / 2057) */
+.modal{position:fixed;inset:0;z-index:60;opacity:0;visibility:hidden;transition:opacity .32s ease,visibility 0s linear .32s}
+.modal.on{opacity:1;visibility:visible;transition:opacity .32s ease}
+.modal__bg{position:absolute;inset:0;background:rgba(26,26,26,.56);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.modal__panel{position:absolute;inset:50px;background:#FFFCFA;overflow:hidden;transform:scale(.975);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.modal.on .modal__panel{transform:none}
+.modal__x{position:absolute;left:32px;top:32px;width:28px;height:28px;background:#F1EDEC;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
+.modal__x:focus-visible{outline:2px solid #110c0a;outline-offset:2px}
+.modal__x svg{display:block}
+.modal__l{position:absolute;left:32px;top:0;bottom:0;width:412px}
+.modal__t{position:absolute;left:0;top:104px;width:412px;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;font-size:40px;line-height:44px;letter-spacing:-.03em;color:#110c0a;white-space:nowrap}
+.modal__d{position:absolute;left:0;top:164px;width:356px;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;line-height:18px;letter-spacing:-.01em;color:#877e7b}
+.modal__rows{position:absolute;left:0;bottom:32px;width:412px;display:flex;flex-direction:column;gap:14px}
+.modal__row{display:grid;grid-template-columns:118px 1fr;align-items:start}
+.modal__k{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#98918e}
+.modal__v{font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;font-size:14px;line-height:18px;letter-spacing:-.01em;color:#110c0a}
+.modal__r{position:absolute;right:32px;top:0;bottom:0;width:625px;overflow:hidden}
+.modal__rin{position:absolute;left:0;right:0;top:0;padding:32px 0;display:flex;flex-direction:column;gap:46px;will-change:transform}
+.pg-a{display:flex;flex-direction:column;gap:32px}
+.pg-two{display:flex;gap:8.5px}
+.pgb{display:block;position:relative;overflow:hidden;width:625px;flex:none}
+.pgb img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
+.pgb--500{width:500px;margin:0 auto}
+/* кейс FastForest: видео вместо картинок (кейс №1) */
+.pgv{display:none;position:relative;overflow:hidden;width:625px;height:554.7px;flex:none;background:#E9E4E2}
+.pgv video{display:block;width:100%;height:100%;object-fit:cover}
+.modal[data-case="0"] .pgv{display:block}
+.modal[data-case="0"] .modal__sw>.pg-a,.modal[data-case="0"] .modal__sw>.pgb{display:none}
+.pgt{width:308.2px;height:360.2px}
+
+/* fig8: модалка — анимации, курсорные плашки, искажение при скролле */
+.modal{opacity:1;visibility:hidden;transition:none}
+.modal.on,.modal.closing{visibility:visible;transition:none}
+.modal.on{cursor:pointer}
+.modal__panel{transform:none;transition:none;will-change:transform,filter,opacity}
+.modal__in{position:absolute;inset:0}
+.modal__sw{display:flex;flex-direction:column;gap:46px}
+.modal__fx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
+.modal__r.fx .modal__fx{display:block}
+.modal__r.fx .pgb{visibility:hidden}
+.modal__x{background:none;left:22px;top:22px;width:48px;height:48px}
+.modal__xi{position:absolute;inset:10px;background:#F1EDEC;display:flex;align-items:center;justify-content:center;will-change:transform}
+.mcur{position:fixed;left:0;top:0;pointer-events:none;z-index:70;will-change:transform;visibility:hidden;transition:visibility 0s linear .22s}
+.mcur.on{visibility:visible;transition:none}
+.mcur .c{display:flex;gap:2px;height:20px;transform-origin:0 0;transform:scale(.6);transition:transform .22s ease-in;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#dbd0cc}
+.mcur.on .c{transform:none;transition:transform .42s cubic-bezier(.16,1,.3,1)}
+.mcur.mflip .c{transform-origin:100% 0}
+.mcur i{width:20px;height:20px;background:#0f0b12;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.mcur i svg{display:block;transform:scale(0);transition:transform .15s ease-in}
+.mcur.on i svg{transform:none;transition:transform .4s cubic-bezier(.34,1.56,.64,1) .12s}
+.mcur b{font-weight:400;padding:2px 4px;background:#0f0b12;border-radius:4px;white-space:nowrap;clip-path:inset(0 100% 0 0 round 4px);transition:clip-path .22s ease-in}
+.mcur.mflip b{clip-path:inset(0 0 0 100% round 4px)}
+.mcur.on b{clip-path:inset(0 round 4px);transition:clip-path .42s cubic-bezier(.16,1,.3,1)}
+.mcur.nt,.mcur.nt .c,.mcur.nt i svg,.mcur.nt b{transition:none!important}
+@media (prefers-reduced-motion:reduce){.mcur .c,.mcur i svg,.mcur b{transition:none!important}}
+
+/* fig9: адаптив десктопа до 901px */
+.left{container-type:inline-size}
+.left__title{left:50%;margin-left:0;transform:translateX(-50%);width:min(440px,calc(100cqw - 64px));font-size:min(40px,calc((100cqw - 64px)*.1053));line-height:1.1}
+.about{container-type:inline-size}
+.about__inner{--wi:calc(100cqw - 64px);--L:clamp(106px,calc(var(--wi) - 312px),286px);--V:min(384px,calc(var(--wi) - var(--L)))}
+.row{grid-template-columns:var(--L) minmax(0,1fr)}
+.val{max-width:var(--V)}
+.val--cols{gap:clamp(12px,calc(var(--V) - 248px),81px)}
+.val--cols>div:last-child{flex:none;white-space:nowrap}
+.modal__panel{container-type:inline-size}
+.modal__in{--lw:clamp(276px,calc(100cqw - 721px),412px);--rw:min(625px,calc(100cqw - 96px - var(--lw)))}
+.modal__l{width:var(--lw)}
+.modal__d{width:calc(var(--lw) - 56px)}
+.modal__rows{width:var(--lw)}
+.modal__r{width:var(--rw)}
+.modal__sw{gap:calc(var(--rw)*.0736)}
+.pg-a{gap:calc(var(--rw)*.0512)}
+.pg-two{gap:calc(var(--rw)*.0136)}
+.pgb{width:var(--rw)}
+.pgv{width:var(--rw);height:calc(var(--rw)*.8875)}
+.pgb--500{width:calc(var(--rw)*.8)}
+.pgb--h1{height:calc(var(--rw)*.888)}
+.pgb--h2{height:calc(var(--rw)*.7424)}
+.pgt{width:calc(var(--rw)*.49312);height:calc(var(--rw)*.57632)}
+
+/* fig10: домик пропорционально, фото растут после 1440px */
+.pixel{--sw:min(506px,calc(100cqw - 16px));height:calc(var(--sw)*1.0356)}
+.pixel__scene{width:var(--sw);height:calc(var(--sw)*.6976);top:calc(var(--sw)*.0949)}
+.pixel__cap{top:calc(var(--sw)*.8814)}
+.modal__in{--rw:min(max(625px,calc(100cqw*.4664)),calc(100cqw - 96px - var(--lw)))}
+</style>
+</head>
+<body>
+<script>window.__cs={ready:false,open:false};window.addEventListener('message',function(e){var d=e.data;if(!d)return;if(d.type==='cases-ready')window.__cs.ready=true;if(d.type==='cases-open'){window.__cs.open=!!d.v;var r=document.getElementById('right');if(r)r.classList.toggle('is-open',!!d.v);}});</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 18 18"><path d="M13.5004 10.9312L13.5004 4.49303L7.06215 4.49303" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.48861 13.5085L13.4141 4.58301" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path fill="currentColor" d="M12 17.01C14.76 17.01 17.01 14.76 17.01 12C17.01 9.24 14.76 6.99 12 6.99C9.24 6.99 6.99 9.24 6.99 12C6.99 14.76 9.24 17.01 12 17.01ZM12 9C13.66 9 15.01 10.35 15.01 12.01C15.01 13.67 13.66 15.02 12 15.02C10.34 15.02 8.99 13.67 8.99 12.01C8.99 10.35 10.34 9 12 9ZM11 22H13V18H11V22ZM11 6H13V2H11V6ZM2 11H6V13H2V11ZM18 11H22V13H18V11ZM4.22 18.36L4.93 19.07L5.64 19.78L7.05 18.36L8.46 16.95L7.76 16.24L7.05 15.54L5.64 16.95L4.22 18.36ZM18.36 4.22L16.95 5.64L15.54 7.05L16.24 7.76L16.95 8.46L18.36 7.05L19.78 5.64L19.07 4.93L18.36 4.22ZM8.46 7.05L7.05 5.64L5.64 4.22L4.93 4.93L4.22 5.64L5.64 7.05L7.05 8.46L7.76 7.76L8.46 7.05ZM15.54 16.95L16.95 18.36L18.36 19.78L19.07 19.07L19.78 18.36L18.36 16.95L16.95 15.54L16.24 16.24L15.54 16.95Z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M11 22.0001C5.485 22.0001 1 17.5151 1 12.0001C1 7.28006 4.35 3.16006 8.97 2.21006L10.315 1.93506L9.825 3.21506C9.445 4.20006 9.255 5.22506 9.255 6.25506C9.255 7.37006 9.465 8.45006 9.885 9.47006L8.495 10.0351C7.71942 8.13632 7.54831 6.0446 8.005 4.04506C4.75 5.27506 2.505 8.43506 2.505 12.0001C2.505 16.6851 6.32 20.5001 11.005 20.5001C13.1605 20.5037 15.2357 19.6826 16.805 18.2051L17.83 19.3001C15.9828 21.0417 13.5387 22.0096 11 22.0051V22.0001Z"/><path fill="currentColor" d="M19.25 17H11.75C9.96 17 8.5 15.54 8.5 13.75C8.5 12.375 9.365 11.17 10.615 10.705C10.8516 9.65266 11.4396 8.71229 12.2821 8.03883C13.1246 7.36536 14.1714 6.99896 15.25 7C17.02 7 18.615 7.965 19.435 9.505C20.3959 9.55368 21.3014 9.96933 21.9647 10.6662C22.6281 11.363 22.9987 12.2879 23 13.25C23 15.255 21.32 17 19.25 17ZM15.25 8.5C14.4519 8.49972 13.6816 8.79311 13.086 9.32424C12.4903 9.85537 12.1109 10.5871 12.02 11.38L11.96 11.93L11.42 12.035C10.6 12.19 10 12.915 10 13.75C10 14.715 10.785 15.5 11.75 15.5H19.25C20.49 15.5 21.5 14.49 21.5 13.25C21.4996 12.9365 21.4337 12.6266 21.3067 12.34C21.1797 12.0534 20.9942 11.7964 20.7622 11.5856C20.5302 11.3748 20.2567 11.2147 19.9593 11.1156C19.6619 11.0165 19.3471 10.9805 19.035 11.01L18.475 11.065L18.265 10.545C18.0254 9.94115 17.6098 9.42328 17.0721 9.05861C16.5345 8.69394 15.8996 8.49932 15.25 8.5Z"/></symbol>
+</svg>
+
+<main class="app" id="app" data-page="home">
+  <img class="glow" src="assets/img/gradient-bg.svg" alt="" aria-hidden="true" draggable="false">
+  <img class="glow glow--l" src="assets/img/gradient-about.svg" alt="" aria-hidden="true" draggable="false">
+
+  <!-- ЛЕВАЯ ПАНЕЛЬ -->
+  <section class="left" id="left">
+
+    <!-- главная -->
+    <div class="layer is-on" data-layer="home">
+      <h1 class="left__title">Exploring design, technology and visual communication</h1>
+      <p class="left__desc">Thinking freely, experimenting boldly and creating with purpose</p>
+    </div>
+
+    <!-- About: 3D-комната -->
+    <div class="layer" data-layer="about" hidden>
+      <div class="pixel">
+        <iframe class="pixel__scene" id="pixel-scene" title="Interactive 3D pixel room" scrolling="no"></iframe>
+        <p class="pixel__cap">You can play around with this</p>
+      </div>
+    </div>
+
+
+    <div class="lfoot">
+      <button class="snd" id="snd" type="button" data-s="off" aria-pressed="false" aria-label="Background music"><span class="snd__t">Sound off</span><span class="snd__w" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+      <div class="ptoggle" id="ptoggle" role="group" aria-label="Language"><span class="ptoggle__ind" aria-hidden="true"></span><button class="ptoggle__btn is-active" type="button" data-mode="en" aria-pressed="true">EN</button><button class="ptoggle__btn" type="button" data-mode="ru" aria-pressed="false">RU</button></div>
+    </div>
+  </section>
+
+  <!-- ПРАВАЯ ПАНЕЛЬ -->
+  <section class="right" id="right">
+
+    <!-- главная -->
+    <div class="layer is-on" data-layer="home">
+      <iframe class="carousel" id="carousel" src="components/cases-v-gl.html" title="Selected work carousel" scrolling="no"></iframe>
+
+      <nav class="nav">
+        <a class="tick-link is-active" href="#" data-go="home"><span class="tick-mask"><span class="tick-roll"><span>Work</span><span aria-hidden="true">Work</span></span></span></a>
+        <a class="tick-link" href="#" data-go="about"><span class="tick-mask"><span class="tick-roll"><span>About</span><span aria-hidden="true">About</span></span></span></a>
+      </nav>
+      <a class="touch tick-link" href="https://t.me/RealPadre" target="_blank" rel="noopener noreferrer" aria-label="Get in touch">
+        <span class="tick-mask"><span class="tick-roll"><span>Get in touch</span><span aria-hidden="true">Get in touch</span></span></span>
+        <svg width="18" height="18"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+
+    <!-- About -->
+    <div class="layer layer--about" data-layer="about" hidden>
+      <div class="about" id="about">
+        <div class="about__inner" id="about-inner">
+          <header class="about__hero">
+            <h2 class="about__title">Come on in,<br>get to know me</h2>
+          </header>
+
+          <section class="sec">
+            <div class="row"><span class="lbl">Info</span><div class="val"><p>I’m Dmitry, a product designer driven by curiosity and the search for better solutions. I enjoy exploring different disciplines, experimenting with ideas and refining every detail along the way.</p><div class="avatar" id="avatar" role="button" tabindex="0" aria-label="Change photo"><img class="on" src="assets/img/ava/1.webp" alt="Dmitry" draggable="false"><img src="assets/img/ava/2.webp" alt="" draggable="false"><img src="assets/img/ava/3.webp" alt="" draggable="false"><img src="assets/img/ava/4.webp" alt="" draggable="false"><img src="assets/img/ava/5.webp" alt="" draggable="false"><img src="assets/img/ava/6.webp" alt="" draggable="false"></div></div></div>
+          </section>
+
+          <section class="sec">
+            <div class="row"><span class="lbl">Experiences</span>
+              <div class="val val--stack">
+                <div><p>2026 - Now</p><p class="dim">Web3Eco AG</p></div>
+                <div><p>2025</p><p class="dim">Warax Digital Limited</p></div>
+                <div><p>2023</p><p class="dim">Freelance</p></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="row"><span class="lbl">Capabilities</span>
+              <div class="val val--cols">
+                <div><p>Interface design</p><p>Web design</p><p>Design systems</p></div>
+                <div><p>Mobile App Design</p><p>Social creatives</p><p>Prototyping</p></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="row"><span class="lbl">Social</span>
+              <div class="val val--stack val--links">
+                <a class="tick-link tick-link--arrow" href="https://www.instagram.com/umanchuk.art/?hl=ru" target="_blank" rel="noopener noreferrer"><span class="tick-mask"><span class="tick-roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></span><svg width="18" height="18"><use href="#i-arrow"/></svg></a>
+                <a class="tick-link tick-link--arrow" href="https://www.linkedin.com/in/dmitriy-umanchuk-284522368/" target="_blank" rel="noopener noreferrer"><span class="tick-mask"><span class="tick-roll"><span>Linkedin</span><span aria-hidden="true">Linkedin</span></span></span><svg width="18" height="18"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+          </section>
+
+          <section class="sec sec--last">
+            <div class="row"><span class="lbl">Portfolio</span>
+              <div class="val val--stack val--links">
+                <a class="tick-link tick-link--arrow" href="https://www.behance.net/dmitriyumanchuk" target="_blank" rel="noopener noreferrer"><span class="tick-mask"><span class="tick-roll"><span>Behance</span><span aria-hidden="true">Behance</span></span></span><svg width="18" height="18"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="about__fade" aria-hidden="true"></div>
+
+      <nav class="nav">
+        <a class="tick-link" href="#" data-go="home"><span class="tick-mask"><span class="tick-roll"><span>Work</span><span aria-hidden="true">Work</span></span></span></a>
+        <a class="tick-link is-active" href="#" data-go="about"><span class="tick-mask"><span class="tick-roll"><span>About</span><span aria-hidden="true">About</span></span></span></a>
+      </nav>
+      <a class="touch tick-link" href="https://t.me/RealPadre" target="_blank" rel="noopener noreferrer" aria-label="Get in touch">
+        <span class="tick-mask"><span class="tick-roll"><span>Get in touch</span><span aria-hidden="true">Get in touch</span></span></span>
+        <svg width="18" height="18"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+
+  </section>
+
+  <!-- МОДАЛКА КЕЙСА (макеты 2051 / 2057): пока для PolyGate.AI -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__bg" id="modal-bg"></div>
+    <article class="modal__panel" id="modal-panel" role="dialog" aria-modal="true" aria-label="PolyGate.AI">
+      <div class="modal__in" id="modal-in">
+      <button class="modal__x" id="modal-x" type="button" aria-label="Close"><i class="modal__xi"><svg width="10" height="10" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M3.73177 1.5115V3.73372H1.50955M3.73177 3.73372L0.398438 0.400391M3.73177 9.28928V7.06706H1.50955M3.73177 7.06706L0.398438 10.4004M7.0651 1.5115V3.73372H9.28733M7.0651 3.73372L10.3984 0.400391M7.0651 9.28928V7.06706H9.28733M7.0651 7.06706L10.3984 10.4004" stroke="#110C0A" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+      <div class="modal__l">
+        <h2 class="modal__t">PolyGate.AI</h2>
+        <p class="modal__d">I’m Dmitry, a product designer driven by curiosity and the search for better solutions. I enjoy exploring different disciplines, experimenting with ideas and refining every detail along the way.</p>
+        <div class="modal__rows">
+          <div class="modal__row"><span class="modal__k">Category</span><span class="modal__v">Fintech</span></div>
+          <div class="modal__row"><span class="modal__k">Year</span><span class="modal__v">2026</span></div>
+          <div class="modal__row"><span class="modal__k">Industry</span><span class="modal__v">Social Media,Social media</span></div>
+        </div>
+      </div>
+      <div class="modal__r" id="modal-r"><div class="modal__rin" id="modal-rin"><div class="modal__sw" id="modal-sw">
+        <div class="pgv" id="pgv"><video id="ffv" muted loop playsinline preload="metadata" poster="assets/video/ff-poster.webp" aria-label="FastForest — Convert Trees"><source src="assets/video/ff.mp4" type="video/mp4"><source src="assets/video/ff.webm" type="video/webm"></video></div>
+        <div class="pg-a">
+          <div class="pgb pgb--h1"><img src="assets/img/pg/1.webp" alt="" draggable="false"></div>
+          <div class="pg-two"><div class="pgb pgt"><img src="assets/img/pg/2.webp" alt="" draggable="false"></div><div class="pgb pgt"><img src="assets/img/pg/3.webp" alt="" draggable="false"></div></div>
+          <div class="pgb pgb--h2"><img src="assets/img/pg/4.webp" alt="" draggable="false"></div>
+        </div>
+        <div class="pgb pgb--500 pgb--h1"><img src="assets/img/pg/5.webp" alt="" draggable="false"></div>
+        <div class="pgb pgb--h2"><img src="assets/img/pg/6.webp" alt="" draggable="false"></div>
+        <div class="pgb pgb--500 pgb--h1"><img src="assets/img/pg/7.webp" alt="" draggable="false"></div>
+        <div class="pgb pgb--500 pgb--h1"><img src="assets/img/pg/8.webp" alt="" draggable="false"></div>
+        <div class="pgb pgb--h2"><img src="assets/img/pg/9.webp" alt="" draggable="false"></div>
+        <div class="pgb pgb--h2"><img src="assets/img/pg/10.webp" alt="" draggable="false"></div>
+      </div></div><canvas class="modal__fx" id="modal-fx"></canvas></div>
+      </div>
+    </article>
+    <div class="mcur" id="mcur" aria-hidden="true"><div class="c"><i></i><b></b></div></div>
+  </div>
+
+</main>
+<div class="mcur" id="acur" aria-hidden="true"><div class="c"><i><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M5.0026 1.25065V0.833984M5.0026 9.16732V8.75065M8.7526 5.00065H9.16927M0.835938 5.00065H1.2526M7.71094 2.29232L8.33594 1.66732M1.66927 8.33398L2.29427 7.70898M1.66927 1.66732L2.29427 2.29232M7.71094 7.70898L8.33594 8.33398" stroke-width="0.833333" stroke-linecap="round" stroke="#DBD0CC"/><path d="M6.66927 5.00065C6.66927 5.92113 5.92308 6.66732 5.0026 6.66732C4.08213 6.66732 3.33594 5.92113 3.33594 5.00065C3.33594 4.08018 4.08213 3.33398 5.0026 3.33398C5.92308 3.33398 6.66927 4.08018 6.66927 5.00065Z" stroke-width="0.833333" stroke-linecap="round" stroke="#DBD0CC"/></svg></i><b>customize</b></div></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer" aria-hidden="true">
+  <div class="lb__stage" id="lb-stage"></div>
+  <div class="lb__bar"><span><b id="lb-n">1</b> <i id="lb-t">/ 1</i></span><button class="lb__x" id="lb-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></div>
+</div>
+<div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ld__row"><span>Loading</span><span id="ld-n">0%</span></div><i class="ld__bar"><b id="ld-b"></b></i></div></div>
+<script src="js/main.js"></script>
+<script>
+/* загрузка: минимум 2,8 с, чтобы страница, слайдер и картинки успели подгрузиться; затем плавный выход и запуск анимации стопки */
+(function(){
+  var L=document.getElementById('loader'), n=document.getElementById('ld-n'), b=document.getElementById('ld-b'), car=document.getElementById('carousel'), right=document.getElementById('right');
+  var t0=performance.now(), MIN=2800, MAX=9000, ready=false, win=false, shown=0, last=t0, done=false;
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){ win=true; });
+  
+  function ease(t){ return 1-Math.pow(1-t,2.2); }
+  function tick(now){
+    if(done)return; var el=now-t0, dt=Math.min(now-last,50)/1000; last=now;
+    ready=window.__cs.ready; var ok=(ready&&win)||el>MAX, cap=ok?1:.9, target=Math.min(ease(Math.min(el/MIN,1)),cap);
+    shown+=(target-shown)*(1-Math.exp(-dt*9)); if(target-shown<.001)shown=target;
+    n.textContent=Math.round(shown*100)+'%'; b.style.transform='scaleX('+shown+')';
+    if(ok&&el>=MIN&&shown>=.999){ done=true; L.classList.add('is-done'); setTimeout(function(){ try{car.contentWindow.postMessage({type:'intro-start'},'*');}catch(e){} },180); return; }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+@font-face{font-family:"Manrope";src:url("../assets/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../assets/fonts/JetBrainsMono-Variable.woff") format("woff");font-weight:100 800;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../assets/fonts/PlusJakartaSans-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
+:root{
+  --ease:cubic-bezier(.65,0,.35,1);
+  --page:#E4E4E5;        /* Background */
+  --paper:#FFFCFA;       /* все «белые» блоки */
+  --ink:#110C0A;         /* Text */
+  --grey:#98918e;        /* Grey/500 */
+  --line:#dbd0cc;        /* Grey/50 */
+  --dark:#0B0B0C;
+  --pad:8px;
+  --fade:0s;             /* переключение страниц мгновенное, без эффекта */
+  /* в макете подпись-имя и подпись к каруселям смещены от центра панели */
+  --name-shift:8.5px;
+  --caption-shift:13.5px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--page);overscroll-behavior:none}
+body{font-family:"Manrope","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button{all:unset;box-sizing:border-box;cursor:pointer}
+
+/* страница не скроллится: всё на весь экран, колонки пропорциональны */
+.app{position:fixed;inset:0;height:100vh;height:100dvh;padding:var(--pad);display:grid;grid-template-columns:minmax(0,522fr) minmax(0,734fr);gap:var(--pad)}
+.left,.right{position:relative;overflow:hidden;min-width:0;min-height:0;transition:background-color var(--fade) ease}
+.left{background:var(--paper)}
+.right{background:var(--dark);color:#fff}
+.app[data-page="about"] .right{background:var(--paper);color:var(--ink)}
+
+/* слои страниц: кроссфейд без движения */
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity var(--fade) ease;z-index:2}
+.layer.is-on{opacity:1;pointer-events:auto}
+.layer[hidden]{display:none}
+/* левая панель: контент гаснет быстро, новый появляется чуть дольше; правая переключается мгновенно */
+.left .layer{transition:opacity .2s ease}
+.left .layer.is-on{transition:opacity .32s ease}
+
+/* ---------- ЛЕВАЯ: главная ---------- */
+.left__title{position:absolute;left:32px;top:32px;width:413px;font-weight:600;font-size:36px;line-height:42px;letter-spacing:-1.44px;text-align:left;color:#110C0A}
+
+/* ---------- градиент: виден только пока играет музыка ---------- */
+.blobs{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none;z-index:0}
+.left.is-playing .blobs{opacity:1}
+.blob{position:absolute;left:-135px;bottom:-213px;width:750px;height:520px;display:block;max-width:none;will-change:transform,opacity}
+.blob--purple{animation:liquidP 6.5s ease-in-out infinite alternate}
+.blob--orange{animation:liquidO 8s ease-in-out infinite alternate}
+.blobs__noise{position:absolute;inset:0;background-size:128px 128px;image-rendering:pixelated}
+.left.idle .blob{animation-play-state:paused}
+@keyframes liquidP{
+  0%{transform:translate3d(-60px,16px,0) scale(1,.94) rotate(-3deg);opacity:1}
+  35%{transform:translate3d(10px,-34px,0) scale(1.14,1.2) rotate(2deg);opacity:.55}
+  70%{transform:translate3d(50px,-8px,0) scale(1.05,1.1) rotate(4deg);opacity:.9}
+  100%{transform:translate3d(-34px,-42px,0) scale(1.18,1) rotate(-2deg);opacity:.65}
+}
+@keyframes liquidO{
+  0%{transform:translate3d(50px,-26px,0) scale(1.12,1.04) rotate(3deg);opacity:.6}
+  40%{transform:translate3d(-44px,8px,0) scale(1.2,.92) rotate(-3deg);opacity:1}
+  75%{transform:translate3d(26px,-42px,0) scale(1.05,1.18) rotate(2deg);opacity:.7}
+  100%{transform:translate3d(-60px,-16px,0) scale(1.16,1.06) rotate(-4deg);opacity:1}
+}
+
+/* ---------- плеер 326×56 (макет 1224:3516) ---------- */
+.lfoot{position:absolute;left:31px;right:31px;bottom:31px;height:48px;z-index:4}
+.player{position:absolute;left:0;top:0;width:326px;height:48px;border-radius:1000px;z-index:4;
+  background:#f8f0ee;display:flex;align-items:center;padding:6px;user-select:none;-webkit-user-select:none}
+.player__art{position:relative;width:36px;height:36px;flex:none}
+.player__cover{position:absolute;left:3.5px;top:3.5px;width:29px;height:29px;border-radius:50%;object-fit:cover;display:block}
+/* кольцо: серый трек всегда, оранжевая дуга заполняется по ходу трека (логика как в мобильной версии) */
+.player__ring{position:absolute;left:0;top:0;width:36px;height:36px;transform:rotate(-90deg);overflow:visible}
+.player__ring circle{fill:none;stroke-width:1}
+.pr-track{stroke:rgba(140,140,140,.27)}
+.pr-prog{stroke:#ff8d28;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .32s linear,opacity .2s ease}
+.pr-prog.is-done{opacity:0;transition:opacity .6s ease}
+.player__meta{margin-left:16px;flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
+.player__title{font-weight:500;font-size:12px;line-height:16px;color:#110c0a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player__artist{font-weight:400;font-size:12px;line-height:16px;color:#98918e;white-space:nowrap}
+/* значки по SVG «Music 1» (точки) и «Music 2» (волна): 16×18; высотой управляет main.js (плавно в обе стороны) */
+.player__dots{flex:none;position:relative;width:16px;height:18px;margin-right:47px}
+.player__dots i{position:absolute;top:50%;width:1.4545px;height:1.4545px;margin-top:-.72725px;border-radius:.727px;background:#98918e}
+.player__dots i:nth-child(1){left:0}.player__dots i:nth-child(2){left:2.906px}.player__dots i:nth-child(3){left:5.82px}
+.player__dots i:nth-child(4){left:8.727px}.player__dots i:nth-child(5){left:11.64px}.player__dots i:nth-child(6){left:14.547px}
+.player__ctrl{flex:none;width:36px;height:36px;box-shadow:-1px 1px 2px rgba(161,161,161,.09),-4px 2px 4px rgba(161,161,161,.08),-8px 5px 6px rgba(161,161,161,.05),-15px 9px 7px rgba(161,161,161,.01);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.player .pbtn--prev,.player .pbtn--next{display:none}
+.pbtn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;position:relative;-webkit-tap-highlight-color:transparent;border-radius:6px}
+.pbtn:focus-visible{outline:2px solid #3ba7f4;outline-offset:1px}
+.pbtn img{display:block;max-width:none}
+.pbtn--prev img,.pbtn--next img{width:10px;height:10px}
+.pbtn--next img{transform:scaleX(-1)}
+.pbtn--toggle img{position:absolute;left:50%;top:50%;transition:opacity .14s ease,filter .14s ease,transform .14s ease;opacity:0;filter:blur(3px);transform:translate(-50%,-50%) scale(.7)}
+.pbtn--toggle .ic-play{width:11px;height:12px;margin-left:1.8px}
+.pbtn--toggle .ic-pause{width:9px;height:13px}
+.pbtn--toggle.is-play .ic-play,.pbtn--toggle.is-pause .ic-pause{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}
+.pbtn[disabled]{cursor:default;opacity:.35}
+
+/* ---------- ЛЕВАЯ: About, 3D-комната ---------- */
+/* фон (градиент) — отдельный объект: тянется на всю ширину панели с отступом 8, как в макете */
+.pixel{position:absolute;left:8px;right:8px;top:8px;height:524px;overflow:hidden;
+  background:linear-gradient(to bottom,#B0D3E8 0%,rgba(176,211,232,.5) 40.569%,rgba(176,211,232,0) 81.138%)}
+/* 3D-комната — отдельный объект: фиксированный размер, по центру фона, как на макете (смещение +15 px вправо) */
+.pixel__scene{position:absolute;left:50%;top:48px;width:506px;height:353px;transform:translateX(-50%);border:0;display:block;background:transparent;color-scheme:normal}
+.pixel__cap{position:absolute;left:50%;top:446px;width:162px;margin-left:-81px;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:16px;letter-spacing:-.02em;text-transform:uppercase;color:#98918e;pointer-events:none}
+/* переключатель EN/RU (макет 1375:23241): пока только внешний вид */
+.ptoggle{position:absolute;right:0;top:0;display:flex;gap:3px;width:96px;height:48px;padding:2px 1px 1px 2px;border-radius:800px;background:#F6F0ED;touch-action:manipulation;-webkit-tap-highlight-color:transparent;will-change:transform}
+.ptoggle__ind{position:absolute;top:2px;left:0;height:45px;width:0;border-radius:1000px;background:#110C0A;box-shadow:-.8px 1.6px 3.2px rgba(0,0,0,.1),-3.2px 4.8px 5.6px rgba(0,0,0,.09),-6.4px 11.2px 8px rgba(0,0,0,.05),-12px 19.2px 8.8px rgba(0,0,0,.01);will-change:transform,width}
+.ptoggle__btn{position:relative;width:45px;height:45px;flex:none;border-radius:1000px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;font-size:11.2px;line-height:14.4px;letter-spacing:0;color:#98918e;transition:color .25s ease}
+.ptoggle__btn.is-active{color:#fff}
+.ptoggle__btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- ПРАВАЯ: главная ---------- */
+.dots{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.carousel{position:absolute;left:0;right:0;top:0;height:100%;width:100%;border:0;display:block;background:transparent;z-index:1;color-scheme:normal}
+.nav{position:absolute;left:32px;top:32px;display:flex;gap:24px;z-index:5}
+.nav .tick-link{color:#98918e;transition:color .3s ease}
+.nav .tick-link:hover,.nav .tick-link.is-active{color:var(--nl)}
+.touch{position:absolute;right:32px;top:32px;display:flex;align-items:center;gap:8px;z-index:5;color:var(--nr);transition:color .3s ease}
+.touch svg{display:block;flex:none}
+.caption{position:absolute;left:calc(50% + var(--caption-shift));bottom:100px;transform:translateX(-50%);width:239px;text-align:center;font-weight:400;font-size:14px;line-height:18px;letter-spacing:-.28px;color:#fff;z-index:3;pointer-events:none}
+
+/* ---------- ПРАВАЯ: About (скроллится только контент) ---------- */
+.about{position:absolute;inset:0;overflow:hidden}
+.about__inner{position:absolute;left:32px;right:32px;top:0;padding:122px 0 70px;will-change:transform;font-size:14px;line-height:18px;letter-spacing:-.14px;font-weight:400}
+.about__fade{display:none;position:absolute;left:0;right:0;top:0;height:88px;z-index:4;pointer-events:none;background:linear-gradient(to bottom,var(--paper) 45%,rgba(255,249,247,0))}
+.about__hero{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:84px}
+.about__title{width:416px;font-weight:500;font-size:40px;line-height:40px;letter-spacing:-.04em;color:#110C0A}
+.about__photo{width:120px;height:120px;object-fit:cover;object-position:bottom;display:block;flex:none}
+.sec{position:relative;padding-bottom:28px;margin-bottom:28px}
+.sec::after{content:"";position:absolute;left:286px;right:0;bottom:0;height:1px;background:var(--line)}
+.sec--last{margin-bottom:0;padding-bottom:0}
+.sec--last::after{display:none}
+.row{display:grid;grid-template-columns:286px 1fr;align-items:start}
+.lbl{color:var(--grey);white-space:nowrap;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:16px;letter-spacing:-.02em;text-transform:uppercase}
+.val{color:#110C0A}
+.val .dim{color:var(--grey)}
+.val--stack{display:flex;flex-direction:column;gap:24px;max-width:none}
+.val--stack>div{display:flex;flex-direction:column;gap:4px}
+.val--cols{display:flex;gap:81px;max-width:none}
+.val--cols>div{display:flex;flex-direction:column;gap:8px}
+.val--cols>div:first-child{width:131px}
+.val--links{gap:8px}
+.val--links .tick-link{display:flex;align-items:center;gap:8px;width:max-content;letter-spacing:-.14px}
+.val--links .tick-link::after{right:26px}
+
+/* ---------- animation-tick ---------- */
+.tick-link{position:relative;display:inline-block;font-weight:400;font-size:14px;line-height:18px;letter-spacing:0;white-space:nowrap}
+.tick-link::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 0s linear}
+.tick-link:hover::after,.tick-link:focus-visible::after{transform:scaleX(1)}
+.tick-mask{display:block;overflow:hidden;height:18px}
+.tick-roll{display:flex;flex-direction:column;transform:translateY(0);transition:transform .4s var(--ease)}
+.tick-link:hover .tick-roll,.tick-link:focus-visible .tick-roll{transform:translateY(-50%)}
+.tick-roll>span{display:block;height:18px;line-height:18px;white-space:nowrap}
+.tick-link:focus-visible{outline:none}
+/* ссылка под курсором сразу после перехода: без повторной анимации, пока курсор не уйдёт */
+.tick-link.is-locked .tick-roll{transform:translateY(0)!important;transition:none!important}
+.tick-link.is-locked::after{transform:scaleX(0)!important}
+.touch.tick-link{display:flex;position:absolute}
+.touch.tick-link::after{right:26px}
+.nav .tick-link::after{right:0}
+
+@media (prefers-reduced-motion:reduce){
+  .tick-roll{transition-duration:.01s}
+  .blobs,.layer,.left,.right{transition-duration:.01s}
+  .blob{animation:none}
+}
+
+/* ===== вступительная анимация (курсор + правка заголовка) ===== */
+.intro{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
+.intro .sel{position:absolute;left:0;top:0;width:437px;height:149px;border:1px solid #0d99ff;opacity:0;transition:opacity .16s ease}
+.intro .sel i{position:absolute;width:8px;height:8px;box-sizing:border-box;background:#fff;border:1px solid #0d99ff}
+.intro .sel .lbl{position:absolute;left:0;top:-19px;font-size:11px;line-height:16px;letter-spacing:.055px;color:#007be5;white-space:nowrap}
+.intro .sel .sz{position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);padding:0 3px;border-radius:2px;background:#0d99ff;color:#fff;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.055px;white-space:nowrap}
+.intro .cur{position:absolute;left:0;top:0;opacity:0;transition:opacity .22s ease,transform .6s cubic-bezier(.45,0,.2,1);will-change:transform}
+.intro .cur__in{position:relative;transform-origin:2px 2px;transition:transform .09s ease-out}
+.intro .cur__in.is-press{transform:scale(.78)}
+.intro .cur__in svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.intro .cur__tag{position:absolute;left:16px;top:16px;padding:1px 4px;border-radius:3px;background:#007be5;color:#fff;font-size:11px;line-height:16px;font-weight:500;white-space:nowrap}
+.intro .cur__bub{position:absolute;left:16px;top:16px;display:none;box-sizing:border-box;min-height:34px;padding:6px 16px 6px 12px;border:2px solid #0768cf;border-radius:2px 99px 99px 19px;background:#007be5;color:#fff;font-size:13px;line-height:22px;font-weight:550;letter-spacing:-.03px;white-space:nowrap;box-shadow:0 0 .5px rgba(0,0,0,.15),0 5px 12px rgba(0,0,0,.13),0 1px 3px rgba(0,0,0,.1)}
+.intro.is-chat .cur__tag{display:none}
+.intro.is-chat .cur__bub{display:block}
+.left__title.intro-run{transition:line-height .36s cubic-bezier(.4,0,.2,1),font-weight .3s ease,color .3s ease}
+.left__title.t-lh{line-height:60px}
+.left__title.t-w{font-weight:400}
+.left__title.t-c{color:#6936e9}
+
+/* ===== плеер: «резиновая» реакция на клик (плашка и значки слегка растягиваются и пружинят назад) ===== */
+.player__ctrl{transition:transform .6s cubic-bezier(.3,1.9,.5,1);will-change:transform}
+.player__ctrl:active{transform:scale(1.04,.955);transition:transform .09s ease-out}
+.pbtn{transition:transform .6s cubic-bezier(.3,2.1,.5,1);will-change:transform}
+.pbtn:not([disabled]):active{transform:scale(1.2,.84);transition:transform .09s ease-out}
+@media (prefers-reduced-motion:reduce){.player__ctrl,.pbtn{transition:none}}
