@@ -144,3 +144,13 @@ html.pre .hero__t,html.pre .hero__d,html.pre .card__img,html.pre .card .cap,html
 
 .about__photo.on{visibility:visible}
 .avatar{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+
+/* загрузочный экран (как на десктопе) */
+#loader{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;align-items:center;justify-content:center;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;transition:opacity .6s ease,visibility 0s linear .6s}
+#loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+#loader .ld{width:168px;color:var(--ink)}
+#loader .ld__row{display:flex;justify-content:space-between;font-size:12px;line-height:16px;letter-spacing:-.12px;margin-bottom:12px}
+#loader .ld__row span:last-child{font-variant-numeric:tabular-nums;color:var(--g6)}
+#loader .ld__bar{display:block;height:2px;border-radius:2px;background:rgba(17,12,10,.1);overflow:hidden}
+#loader .ld__bar b{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left}
+html.loading,html.loading body{overflow:hidden}

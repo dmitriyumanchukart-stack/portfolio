@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../route.js"></script>
-<script>document.documentElement.className=location.hash==="#about"?"pre start-about":"pre";</script>
+<script>document.documentElement.className=location.hash==="#about"?"pre loading start-about":"pre loading";setTimeout(function(){var l=document.getElementById("loader");if(l)l.classList.add("is-done");document.documentElement.classList.remove("loading")},12000);</script>
 <meta name="theme-color" content="#FFFCFA">
 <meta name="color-scheme" content="light">
 <title>Dmitriy Umanchuk — Product Designer</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ld__row"><span>Loading</span><span id="ld-n">0%</span></div><i class="ld__bar"><b id="ld-b"></b></i></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 18 18"><path d="M13.5004 10.9312L13.5004 4.49303L7.06215 4.49303" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.49957 13.5L13.5004 4.49957" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
@@ -18,7 +19,7 @@
 
   <!-- ГЛАВНАЯ -->
   <section class="page page--home" data-layer="home">
-    <img class="bgl" src="assets/img/backgrounds/home.svg" alt="" aria-hidden="true">
+    <img class="bgl" src="assets/img/backgrounds/home.webp" alt="" aria-hidden="true">
     <header class="hero">
       <div class="hero__in">
         <h1 class="hero__t">Exploring design, technology and visual communication.</h1>
@@ -34,7 +35,7 @@
 
   <!-- ABOUT -->
   <section class="page page--about" data-layer="about" hidden>
-    <img class="bgl" src="assets/img/backgrounds/about.svg" alt="" aria-hidden="true">
+    <img class="bgl" src="assets/img/backgrounds/about.webp" alt="" aria-hidden="true">
     <div class="about">
       <h2 class="about__title">Come on in,<br>get to know me</h2>
       <div class="rows">
@@ -120,29 +121,29 @@
           </div>
           <div class="case__ph" id="case-ph">
             <div class="cg" data-g="ff">
-              <div class="ph"><img src="assets/img/cases/fastforest/1.webp" alt="" width="1368" height="1480" decoding="async"></div>
-              <div class="pv" style="aspect-ratio:1250/1110"><video muted loop playsinline preload="metadata" poster="assets/video/fastforest/video-2-poster.webp" aria-hidden="true"><source src="assets/video/fastforest/video-2.mp4" type="video/mp4"><source src="assets/video/fastforest/video-2.webm" type="video/webm"></video></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/3.webp" alt="" width="1368" height="1020" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/4.webp" alt="" width="1368" height="1016" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/5.webp" alt="" width="1368" height="1016" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/6.webp" alt="" width="1368" height="1600" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/7.webp" alt="" width="1368" height="1600" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/8.webp" alt="" width="1368" height="1520" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/9.webp" alt="" width="1368" height="1016" decoding="async"></div>
-              <div class="pv" style="aspect-ratio:1200/1332"><video muted loop playsinline preload="metadata" poster="assets/video/fastforest/video-1-poster.webp" aria-hidden="true"><source src="assets/video/fastforest/video-1.mp4" type="video/mp4"><source src="assets/video/fastforest/video-1.webm" type="video/webm"></video></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/11.webp" alt="" width="1368" height="1016" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/1.webp" alt="" width="1368" height="1480" loading="lazy" decoding="async"></div>
+              <div class="pv" style="aspect-ratio:1250/1110"><video muted loop playsinline preload="none" poster="assets/video/fastforest/video-2-poster.webp" aria-hidden="true"><source src="assets/video/fastforest/video-2.mp4" type="video/mp4"><source src="assets/video/fastforest/video-2.webm" type="video/webm"></video></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/3.webp" alt="" width="1368" height="1020" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/4.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/5.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/6.webp" alt="" width="1368" height="1600" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/7.webp" alt="" width="1368" height="1600" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/8.webp" alt="" width="1368" height="1520" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/9.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
+              <div class="pv" style="aspect-ratio:1200/1332"><video muted loop playsinline preload="none" poster="assets/video/fastforest/video-1-poster.webp" aria-hidden="true"><source src="assets/video/fastforest/video-1.mp4" type="video/mp4"><source src="assets/video/fastforest/video-1.webm" type="video/webm"></video></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/11.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
             </div>
             <div class="cg" data-g="pg">
-              <div class="ph"><img src="assets/img/cases/polygate/1.webp" alt="" style="aspect-ratio:342/370" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/2.webp" alt="" style="aspect-ratio:342/400" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/3.webp" alt="" style="aspect-ratio:342/400" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/4.webp" alt="" style="aspect-ratio:342/253" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/5.webp" alt="" style="aspect-ratio:342/380" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/6.webp" alt="" style="aspect-ratio:342/253" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/7.webp" alt="" style="aspect-ratio:342/380" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/8.webp" alt="" style="aspect-ratio:342/380" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/9.webp" alt="" style="aspect-ratio:342/253" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/10.webp" alt="" style="aspect-ratio:342/253" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/1.webp" alt="" style="aspect-ratio:342/370" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/2.webp" alt="" style="aspect-ratio:342/400" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/3.webp" alt="" style="aspect-ratio:342/400" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/4.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/5.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/6.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/7.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/8.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/9.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/10.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
             </div>
           </div>
         </div>

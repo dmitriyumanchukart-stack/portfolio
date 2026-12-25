@@ -63,9 +63,9 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(caseOn
 
 /* ================= 3D-ДОМИК (логика загрузки) ================= */
 var pixel=document.getElementById('pixel-scene'), pixelLoaded=false;
-function loadPixel(){ if(pixelLoaded)return; pixelLoaded=true; pixel.src='components/room-3d.html'; }
+var pendPixel=false;
+function loadPixel(){ if(pixelLoaded)return; if(!gateOpen){ pendPixel=true; return; } pixelLoaded=true; pixel.src='components/room-3d.html'; }
 pixel.addEventListener('load',function(){ post(pixel,{type:'pixel-mode',mode:'day'}); });
-window.addEventListener('load',function(){ (window.requestIdleCallback||function(f){setTimeout(f,1500);})(loadPixel,{timeout:3000}); });
 
 /* ================= СТРАНИЦЫ (новая простая обвязка: без переходов) ================= */
 var page='home';
@@ -124,7 +124,7 @@ function titleSpans(){ return [].slice.call(panel.querySelectorAll('.case__t .ln
 function valSpans(){ return [].slice.call(panel.querySelectorAll('.cv > span')); }
 function rise(el,from,dur,delay){ return an(el,[{transform:'translateY('+from+')'},{transform:'none'}],{duration:dur,delay:delay,easing:EZ_OUT,fill:'backwards'}); }
 function pop(el,dur,delay){ return an(el,[{transform:'scale(0)'},{transform:'none'}],{duration:dur,delay:delay,easing:EZ_OUT,fill:'backwards'}); }
-sqWatch(surf,24); sqWatch(box,24); [].forEach.call(caseEl.querySelectorAll('.ph,.pv'),function(e){ sqWatch(e,16); });
+/* скругления панели и галереи — обычный border-radius (клип по path на прокручиваемом контейнере тормозит iOS) */
 [].forEach.call(caseEl.querySelectorAll('.nb'),function(e){ sqWatch(e,12); });
 /* страховка: если после всех анимаций текст почему-то остался сдвинутым или скрытым — возвращаем в норму */
 function settle(ms){ clearTimeout(settleT); settleT=setTimeout(function(){
@@ -294,7 +294,7 @@ function typeSetup(blocks,o){
 function fontsReady(){ return (document.fonts&&document.fonts.ready)||Promise.resolve(); }
 
 /* --- меню: самое первое, сразу и плавно сверху --- */
-if(!reduce&&menu.animate)menu.animate([{opacity:0,transform:'translateY(-30px)'},{opacity:1,transform:'translateY(0)'}],{duration:850,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+function menuIn(){ if(!reduce&&menu.animate){ var a=menu.animate([{opacity:0,transform:'translateY(-30px)'},{opacity:1,transform:'translateY(0)'}],{duration:850,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}); a.onfinish=function(){ menu.style.opacity=''; }; } menu.style.opacity=''; }
 
 /* --- Work: заголовок, подпись, карточки --- */
 var heroT=document.querySelector('.hero__t'), heroD=document.querySelector('.hero__d');
@@ -318,7 +318,10 @@ if('IntersectionObserver' in window){
   var cio=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ cardState.forEach(function(st){ if(st.el===e.target)st.seen=true; }); } }); flushCards(); },{threshold:.2});
   cardEls.forEach(function(c){ cio.observe(c); });
 } else cardState.forEach(function(st){ st.seen=true; });
-function homeStart(){
+var gateOpen=false, pendHome=false, pendAbout=false;
+function homeStart(){ if(!gateOpen){ pendHome=true; return; } homeStartNow(); }
+function aboutStart(){ if(!gateOpen){ pendAbout=true; return; } aboutStartNow(); }
+function homeStartNow(){
   if(homeBegan)return; homeBegan=true; homeT0=performance.now(); homeGateR();
   fontsReady().then(function(){ heroTyper.play(120); flushCards(); setTimeout(flushCards,60); }); }
 
@@ -329,7 +332,7 @@ var aboutGateR, aboutGate=new Promise(function(r){ aboutGateR=r; }), aboutBegan=
 var aboutTitle=document.querySelector('.about__title'), avatarEl=document.getElementById('avatar');
 if(!reduce&&avatarEl)avatarEl.style.opacity='0';
 revealWords(aboutTitle,{wait:aboutGate.then(fontsReady),delay:60});
-function aboutStart(){
+function aboutStartNow(){
   if(aboutBegan)return; aboutBegan=true; aboutGateR();
   fontsReady().then(function(){
     aboutTyper.play(140);
@@ -356,6 +359,35 @@ function aboutStart(){
   av.addEventListener('pointerup',release); av.addEventListener('pointercancel',release); av.addEventListener('lostpointercapture',release);
   av.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&!e.repeat){ e.preventDefault(); press(); } });
   av.addEventListener('keyup',function(e){ if(e.key==='Enter'||e.key===' ')release(); });
+})();
+
+
+/* ================= ЗАГРУЗОЧНЫЙ ЭКРАН (как на десктопе): ждём шрифты и картинки первой страницы, затем плавный выход и старт анимаций ================= */
+(function(){
+  var L=document.getElementById('loader'), n=document.getElementById('ld-n'), b=document.getElementById('ld-b');
+  var first=location.hash==='#about'?'about':'home';
+  var need=first==='about'?[document.getElementById('about-photo'),document.querySelector('.page--about .bgl')]:[].slice.call(document.querySelectorAll('#list .card__img img')).concat([document.querySelector('.page--home .bgl')]);
+  need=need.filter(Boolean);
+  var t0=performance.now(), MIN=2000, MAX=8000, fonts=false, shown=0, last=t0, done=false;
+  fontsReady().then(function(){ fonts=true; });
+  function ease(t){ return 1-Math.pow(1-t,2.2); }
+  function imgsOk(){ return need.every(function(i){ return i.complete&&i.naturalWidth>0; }); }
+  function finish(){
+    gateOpen=true; if(L)L.classList.add('is-done'); root.classList.remove('loading');
+    setTimeout(function(){ menuIn(); if(pendHome)homeStartNow(); if(pendAbout)aboutStartNow(); },180);
+    /* 3D-комната тяжёлая: грузится только когда открыта страница About (при появлении на экране) */
+    if(pendPixel)loadPixel();
+  }
+  function tick(now){
+    if(done)return; var el=now-t0, dt=Math.min(now-last,50)/1000; last=now;
+    var ok=(fonts&&imgsOk())||el>MAX, cap=ok?1:.9, target=Math.min(ease(Math.min(el/MIN,1)),cap);
+    shown+=(target-shown)*(1-Math.exp(-dt*9)); if(target-shown<.001)shown=target;
+    if(n)n.textContent=Math.round(shown*100)+'%'; if(b)b.style.transform='scaleX('+shown+')';
+    if(ok&&el>=MIN&&shown>=.999){ done=true; finish(); return; }
+    requestAnimationFrame(tick); }
+  if(!L){ finish(); return; }
+  menu.style.opacity='0';
+  requestAnimationFrame(tick);
 })();
 
 /* --- старт: какая страница открыта первой, та и запускается; перезагрузка сохраняет страницу --- */
