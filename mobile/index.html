@@ -3,12 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../route.js"></script>
+<script src="../route.js?v=20261225b"></script>
 <script>document.documentElement.className=location.hash==="#about"?"pre loading start-about":"pre loading";setTimeout(function(){var l=document.getElementById("loader");if(l)l.classList.add("is-done");document.documentElement.classList.remove("loading")},12000);</script>
 <meta name="theme-color" content="#FFFCFA">
 <meta name="color-scheme" content="light">
 <title>Dmitriy Umanchuk — Product Designer</title>
-<link rel="stylesheet" href="css/style.css">
+<style id="loader-css">#loader{position:fixed;inset:0;z-index:100;background:#FFFCFA;display:flex;align-items:center;justify-content:center;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;transition:opacity .6s ease,visibility 0s linear .6s}
+#loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+#loader .ld{width:168px;color:#110C0A}
+#loader .ld__row{display:flex;justify-content:space-between;font-size:12px;line-height:16px;letter-spacing:-.12px;margin-bottom:12px}
+#loader .ld__row span:last-child{font-variant-numeric:tabular-nums;color:#877E7B}
+#loader .ld__bar{display:block;height:2px;border-radius:2px;background:rgba(17,12,10,.1);overflow:hidden}
+#loader .ld__bar b{display:block;height:100%;width:100%;background:#110C0A;transform:scaleX(0);transform-origin:left}
+html.loading,html.loading body{overflow:hidden}</style>
+<link rel="stylesheet" href="css/style.css?v=20261225b">
 </head>
 <body>
 <div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ld__row"><span>Loading</span><span id="ld-n">0%</span></div><i class="ld__bar"><b id="ld-b"></b></i></div></div>
@@ -158,6 +166,6 @@
   </section>
 
 </main>
-<script src="js/main.js"></script>
+<script src="js/main.js?v=20261225b"></script>
 </body>
 </html>

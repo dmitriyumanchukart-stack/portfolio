@@ -71,7 +71,7 @@ var page='home', FADE=0, hideT={}, PAGES=['home','about'];
 function layers(p,side){ return [].slice.call(document.querySelectorAll('#'+side+' .layer[data-layer="'+p+'"]')); }
 function post(fr,msg){ try{fr.contentWindow.postMessage(msg,'*');}catch(e){} }
 var pixelLoaded=false;
-function loadPixel(){ if(pixelLoaded)return; pixelLoaded=true; pixel.src='components/room-3d.html'; }
+function loadPixel(){ if(pixelLoaded)return; pixelLoaded=true; pixel.src='components/room-3d.html?v=20261225b'; }
 pixel.addEventListener('load',function(){ window.__pxReady=true; post(pixel,{type:'pixel-mode',mode:curMode}); });
 /* интро карусели: если первой открыта About — проигрываем при первом показе главной */
 window.__carIntro=function(){ if(!window.__carIntroPending)return; if(!window.__cs||!window.__cs.ready){ setTimeout(window.__carIntro,120); return; } window.__carIntroPending=false; setTimeout(function(){ post(carousel,{type:'intro-start'}); },180); };

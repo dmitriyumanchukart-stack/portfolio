@@ -64,7 +64,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(caseOn
 /* ================= 3D-ДОМИК (логика загрузки) ================= */
 var pixel=document.getElementById('pixel-scene'), pixelLoaded=false;
 var pendPixel=false;
-function loadPixel(){ if(pixelLoaded)return; if(!gateOpen){ pendPixel=true; return; } pixelLoaded=true; pixel.src='components/room-3d.html'; }
+function loadPixel(){ if(pixelLoaded)return; if(!gateOpen){ pendPixel=true; return; } pixelLoaded=true; pixel.src='components/room-3d.html?v=20261225b'; }
 pixel.addEventListener('load',function(){ post(pixel,{type:'pixel-mode',mode:'day'}); });
 
 /* ================= СТРАНИЦЫ (новая простая обвязка: без переходов) ================= */
