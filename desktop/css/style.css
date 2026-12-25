@@ -1,6 +1,6 @@
-@font-face{font-family:"Manrope";src:url("../assets/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url("../assets/fonts/JetBrainsMono-Variable.woff") format("woff");font-weight:100 800;font-display:swap}
-@font-face{font-family:"Plus Jakarta Sans";src:url("../assets/fonts/PlusJakartaSans-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Manrope";src:url("../../shared/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("../../shared/fonts/JetBrainsMono-Variable.woff") format("woff");font-weight:100 800;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../../shared/fonts/PlusJakartaSans-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
 :root{
   --ease:cubic-bezier(.65,0,.35,1);
   --page:#E4E4E5;        /* Background */

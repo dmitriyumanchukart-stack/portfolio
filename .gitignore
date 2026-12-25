@@ -1,9 +1,7 @@
 .DS_Store
 *.before-*
-_build/
-ref/
 *.md.bak
-_bk/
-/*.png
-_lab/
+# рабочие папки (не публикуются)
+_archive/
+_sources/
 ЖУРНАЛ.md
