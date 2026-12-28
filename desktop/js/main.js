@@ -251,9 +251,11 @@ var TXT_LINE=70, TXT_VAL=40;
 /* описание режется на строки по фактическим переносам; повторный вызов пересобирает их под новую ширину */
 function lineUp(){
   [].forEach.call(modal.querySelectorAll('.modal__pp'),function(p){
-    var words=(p._t||(p._t=p.textContent)).split(/\s+/), lines=[], top=-1e9; p.textContent='';
-    var spans=words.map(function(w){ var s=document.createElement('span'); s.textContent=w+' '; p.appendChild(s); return s; });
-    spans.forEach(function(s){ var y=s.offsetTop; if(y>top+1){ lines.push(''); top=y; } lines[lines.length-1]+=s.textContent; });
+    var lines=[];
+    (p._t||(p._t=p.textContent)).split('\n').forEach(function(part){
+      var top=-1e9; p.textContent='';
+      var spans=part.split(/\s+/).map(function(w){ var s=document.createElement('span'); s.textContent=w+' '; p.appendChild(s); return s; });
+      spans.forEach(function(s){ var y=s.offsetTop; if(y>top+1){ lines.push(''); top=y; } lines[lines.length-1]+=s.textContent; }); });
     p.textContent=''; lines.forEach(function(l){ var s=document.createElement('span'); s.className='modal__ln'; s.textContent=l.replace(/\s+$/,''); p.appendChild(s); }); });
 }
 function txtItems(){ var l=$m('.modal__l'); return [l.querySelector('.modal__t')].concat([].slice.call(l.querySelectorAll('.modal__ln')),[].slice.call(l.querySelectorAll('.modal__v'))); }
@@ -276,7 +278,7 @@ MODAL_CASES=[
   d:'A platform for acquiring and managing assets. The main goal was to bring asset acquisition and asset management together in one system. Investors choose the type and number of assets, review the information, make the purchase and keep working with their assets, all without intermediaries\n\nOn the same platform, they complete tasks aimed at increasing profit and take part in the referral program. We structured these processes to make them easier to track and control\n\nAs a result, the platform makes the investor journey clearer and reduces the workload on the sales and support teams',
   v:['Mobile App','2026','Fintech, Investments']},
  {t:'PolyGate.AI',
-  d:'A platform that brings together work with AI agents on the Polymarket prediction market. I designed the user journey, from choosing an agent and setting up its strategy and limits to tracking its actions and results\n\nMy main goal was to make complex automation easy to understand. I worked out how to show what the agent is doing and why, and where the user can step in. I built the interface around transparency and control, structuring agent status, transaction history, open positions and risks',
+  d:'A platform that brings together work with AI agents on the Polymarket prediction market\n\nI designed the user journey, from choosing an agent and setting up its strategy and limits to tracking its actions and results.\nMy main goal was to make complex automation easy to understand. I worked out how to show what the agent is doing and why, and where the user can step in. I built the interface around transparency and control, structuring agent status, transaction history, open positions and risks',
   v:['Web platform','2026','Crypto,AI, Prediction markets']},
  {t:'norven',
   d:'A finance tracking app that turns daily bookkeeping into a quick conversation with an AI assistant. I built the user flow around simplicity: people tell the agent about a purchase, check the record it creates, and see their budget update, all without filling out long forms\n\nIn the same app, I brought together account management, spending analytics, and financial goals. I structured these processes to make them easier to track and control\n\nAs a result, my design makes personal finances clearer and takes the routine of sorting and organizing data off the user',
