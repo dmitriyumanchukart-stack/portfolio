@@ -261,7 +261,7 @@ function lineUp(){
     var lines=[];
     (p._t||(p._t=p.textContent)).split('\n').forEach(function(part){
       var top=-1e9; p.textContent='';
-      var spans=part.split(/\s+/).map(function(w){ var s=document.createElement('span'); s.textContent=w+' '; p.appendChild(s); return s; });
+      var spans=part.split(/[ \t]+/).map(function(w){ var s=document.createElement('span'); s.textContent=w+' '; p.appendChild(s); return s; });
       spans.forEach(function(s){ var y=s.offsetTop; if(y>top+1){ lines.push(''); top=y; } lines[lines.length-1]+=s.textContent; }); });
     p.textContent=''; lines.forEach(function(l){ var s=document.createElement('span'); s.className='modal__ln'; s.textContent=l.replace(/\s+$/,''); p.appendChild(s); }); });
 }
@@ -649,7 +649,7 @@ function revealWords(el,opt){
     [].slice.call(node.childNodes).forEach(function(n){
       if(n.nodeType===3){
         var f=document.createDocumentFragment();
-        n.nodeValue.split(/(\s+)/).forEach(function(t){
+        n.nodeValue.split(/([ \t\r\n]+)/).forEach(function(t){
           if(!t)return;
           if(/^\s+$/.test(t)){ f.appendChild(document.createTextNode(t)); return; }
           var w=document.createElement('span'); w.className='rv-w'; w.textContent=t; w.style.cssText='display:inline-block;opacity:0'; words.push(w); f.appendChild(w); });

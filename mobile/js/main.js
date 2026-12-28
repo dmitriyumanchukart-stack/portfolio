@@ -320,7 +320,7 @@ function revealWords(el,opt){
     [].slice.call(node.childNodes).forEach(function(n){
       if(n.nodeType===3){
         var f=document.createDocumentFragment();
-        n.nodeValue.split(/(\s+)/).forEach(function(t){
+        n.nodeValue.split(/([ \t\r\n]+)/).forEach(function(t){
           if(!t)return;
           if(/^\s+$/.test(t)){ f.appendChild(document.createTextNode(t)); return; }
           var w=document.createElement('span'); w.className='rv-w'; w.textContent=t; w.style.opacity='0'; words.push(w); f.appendChild(w); });
