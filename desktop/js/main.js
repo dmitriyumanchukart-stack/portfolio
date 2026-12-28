@@ -37,6 +37,8 @@ sqWatch(document.querySelector('.pixel'),19);
 })();
 
 /* ================= SOUND ON: фоновая музыка + волна ================= */
+I18N.apply();   // сохранённый русский — до того, как анимации разберут текст на буквы
+if(I18N.lang==='ru')document.title=I18N.t(location.hash==='#about'?'about':'work')+' — Dmitriy Umanchuk';
 var snd=document.getElementById('snd');
 var audio=new Audio('../shared/audio/track.mp3'); audio.preload='auto';
 var paintSnd=(function(){
@@ -54,12 +56,13 @@ var paintSnd=(function(){
   return function(){
     var playing=!audio.paused&&!audio.ended;
     var m=playing?'play':'off';
-    snd.dataset.s=m; sT.textContent=m==='off'?'Sound off':'Sound on'; snd.setAttribute('aria-pressed',playing?'true':'false');
+    snd.dataset.s=m; sT.textContent=I18N.t(m==='off'?'sndOff':'sndOn'); snd.setAttribute('aria-pressed',playing?'true':'false');
     left.classList.toggle('is-playing',playing);
     tE=m==='off'?0:1; tA=m==='play'?1:0; if(reduce){ e=tE; am=0; draw(performance.now()); return; } kick();
   };
 })();
 ['playing','pause','ended'].forEach(function(ev){ audio.addEventListener(ev,paintSnd); });
+snd.querySelector('.snd__t').textContent=I18N.t('sndOff');
 snd.addEventListener('click',function(){ if(audio.paused||audio.ended)audio.play().catch(function(){}); else audio.pause(); });
 document.addEventListener('keydown',function(e){ if(e.code==='Space'&&e.target===document.body){ e.preventDefault(); snd.click(); } });
 
@@ -92,7 +95,7 @@ function swapSide(side,p,old){ hide(old,side); show(p,side); }
 var BRAND=' — Dmitriy Umanchuk', SLUGS=['fastforest','polygate','norven'];
 function syncAddress(){
   var hash=modalOpen?'#'+SLUGS[caseIdx]:(page==='about'?'#about':'');
-  document.title=(modalOpen?MODAL_CASES[caseIdx].t:(page==='about'?'About':'Work'))+BRAND;
+  document.title=(modalOpen?MODAL_CASES[caseIdx].t:I18N.t(page==='about'?'about':'work'))+BRAND;
   try{ history.replaceState(null,'',hash||location.pathname+location.search); }catch(e){}
 }
 /* картинки кейсов грузятся после первого экрана (или сразу, если кейс открыли раньше) */
@@ -168,7 +171,11 @@ var tg=document.getElementById('ptoggle');
 (function(){
   var ind=tg.querySelector('.ptoggle__ind');
   var buttons=[].slice.call(tg.querySelectorAll('.ptoggle__btn'));
-  function apply(mode){ app.dataset.lang=mode; }
+  function apply(mode){ app.dataset.lang=mode; if(mode!==I18N.lang)I18N.swap(mode,switched); }
+  function switched(){
+    paintSnd(); syncAddress();
+    [carousel,aboutFr].forEach(function(f){ if(f!==(page==='about'?aboutFr:carousel))f.__stale=true; post(f,{type:'lang',lang:I18N.lang}); });
+  }
   var spring=function(x,v,t,k,c,dt){ v+=((t-x)*k-v*c)*dt; return [x+v*dt,v]; };
   var S={l:0,lv:0,r:0,rv:0,sc:1,scv:0,sy:1,syv:0};
   var tgtL=0,tgtR=0,pressed=false,raf=0,lastT=0,goingRight=true,inited=false;
@@ -213,7 +220,7 @@ var tg=document.getElementById('ptoggle');
   ['pointerup','pointercancel','pointerleave'].forEach(function(ev){tg.addEventListener(ev,function(){press(false);});});
   window.addEventListener('blur',function(){press(false);});
   buttons.forEach(function(b){b.addEventListener('click',function(){select(b);});});
-  function init(){ var b=tg.querySelector('.is-active')||buttons[0]; if(tg.offsetWidth)select(b,false); }
+  function init(){ var b=tg.querySelector('[data-mode="'+I18N.lang+'"]')||buttons[0]; if(tg.offsetWidth)select(b,false); }
   window.__ptoggleInit=init;
   init();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(init);
@@ -284,7 +291,7 @@ MODAL_CASES=[
   d:'A finance tracking app that turns daily bookkeeping into a quick conversation with an AI assistant. I built the user flow around simplicity: people tell the agent about a purchase, check the record it creates, and see their budget update, all without filling out long forms\n\nIn the same app, I brought together account management, spending analytics, and financial goals. I structured these processes to make them easier to track and control\n\nAs a result, my design makes personal finances clearer and takes the routine of sorting and organizing data off the user',
   v:['Mobile App','2025','AI Agent, Personal Finance']}];
 function applyCase(i){ i=((i%CASE_N)+CASE_N)%CASE_N; var c=MODAL_CASES[i], l=$m('.modal__l'), v=l.querySelectorAll('.modal__v');
-  l.querySelector('.modal__t').textContent=c.t; var d=l.querySelector('.modal__d'); d.textContent=''; c.d.split(/\n\s*\n/).forEach(function(t){ var sp=document.createElement('span'); sp.className='modal__pp'; sp.textContent=t; d.appendChild(sp); });
+  l.querySelector('.modal__t').textContent=c.t; var d=l.querySelector('.modal__d'); d.textContent=''; (I18N.lang==='ru'?I18N.cases[i]:c.d).split(/\n\s*\n/).forEach(function(t){ var sp=document.createElement('span'); sp.className='modal__pp'; sp.textContent=t; d.appendChild(sp); });
   [].forEach.call(v,function(e,k){ e.textContent=c.v[k]; }); $m('.modal__panel').setAttribute('aria-label',c.t);
   modal.setAttribute('data-case',String(i));
   vids.forEach(function(x){ try{ x.currentTime=0; }catch(e){} });
@@ -387,7 +394,7 @@ function fxKick(){ if(!fx.raf&&modalOpen&&!modalBusy)fx.raf=requestAnimationFram
 
 /* ---------- курсорные плашки в модалке: PREVIOUS / NEXT / CLOSE ---------- */
 var MC={prev:{l:'Previous work',i:"<svg width=\"11\" height=\"9\" viewBox=\"0 0 11 9\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M4.01562 7.58203L0.444972 4.01138L4.01563 0.440724\" stroke-width=\"0.882369\" stroke-miterlimit=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#0C0B0D\"/> <path d=\"M6.03125 4.00977L0.548796 4.00977\" stroke-miterlimit=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#0C0B0D\"/> <path d=\"M10.4453 4.00977L8.4041 4.00977\" stroke-miterlimit=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#0C0B0D\"/> </svg>"},next:{l:'Next work',i:"<svg width=\"11\" height=\"9\" viewBox=\"0 0 11 9\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M6.92969 0.441406L10.5003 4.01206L6.92969 7.58271\" stroke-width=\"0.882369\" stroke-miterlimit=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#0C0B0D\"/> <path d=\"M4.91406 4.01172H10.3965\" stroke-miterlimit=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#0C0B0D\"/> <path d=\"M0.5 4.01172H2.54121\" stroke-miterlimit=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#0C0B0D\"/> </svg>"},close:{l:'Close',i:"<svg width=\"11\" height=\"11\" viewBox=\"0 0 11 11\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3.73177 1.5115V3.73372H1.50955M3.73177 3.73372L0.398438 0.400391M3.73177 9.28928V7.06706H1.50955M3.73177 7.06706L0.398438 10.4004M7.0651 1.5115V3.73372H9.28733M7.0651 3.73372L10.3984 0.400391M7.0651 9.28928V7.06706H9.28733M7.0651 7.06706L10.3984 10.4004\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#0C0B0D\"/> </svg>"}}, mcur=null, mcMode='';
-function mcSet(m){ if(m===mcMode)return; mcMode=m; mcur.querySelector('i').innerHTML=MC[m].i; mcur.querySelector('b').textContent=MC[m].l; }
+function mcSet(m){ if(m===mcMode)return; mcMode=m; mcur.querySelector('i').innerHTML=MC[m].i; mcur.querySelector('b').textContent=I18N.t(m); }
 function mcZone(e){
   var p=document.getElementById('modal-panel').getBoundingClientRect();
   if(e.clientX<p.left||e.clientX>p.right||e.clientY<p.top||e.clientY>p.bottom)return 'close';
@@ -664,7 +671,7 @@ function revealWords(el,opt){
   }
   var start=opt.wait||Promise.resolve();
   return start.then(function(){ return new Promise(function(r){ setTimeout(r,opt.delay||0); }); }).then(run).then(function(){
-    el.innerHTML=orig; el.removeAttribute('aria-label'); });
+    if(words[0].isConnected)el.innerHTML=orig; el.removeAttribute('aria-label'); });
 }
 (function(){
   /* ждём конец загрузочного экрана (index.html вызывает __loadedRes), затем слова проявляются по очереди */
@@ -700,7 +707,7 @@ function revealWords(el,opt){
         it.chars.forEach(function(e,i){ var d=it.li*LINK+i*CH; e.animate([{opacity:0},{opacity:1}],{duration:60,delay:d,easing:'steps(1,jump-start)',fill:'both'}); lastEnd=Math.max(lastEnd,d+60); });
         if(it.ico){ var d2=it.li*LINK+it.chars.length*CH; it.ico.animate([{opacity:0},{opacity:1}],{duration:260,delay:d2,easing:'ease-out',fill:'both'}); lastEnd=Math.max(lastEnd,d2+260); }
       });
-      setTimeout(function(){ items.forEach(function(it){ it.first.textContent=it.orig; if(it.ico){ it.ico.getAnimations().forEach(function(a){ a.cancel(); }); it.ico.style.opacity=''; } }); },lastEnd+80);
+      setTimeout(function(){ items.forEach(function(it){ if(it.chars[0]&&it.chars[0].isConnected)it.first.textContent=it.orig; if(it.ico){ it.ico.getAnimations().forEach(function(a){ a.cancel(); }); it.ico.style.opacity=''; } }); },lastEnd+80);
     });
   }
   function after150(p){ return Promise.all([(document.fonts&&document.fonts.ready)||Promise.resolve(),p]).then(function(){ return new Promise(function(r){ setTimeout(r,150); }); }); }
@@ -715,7 +722,7 @@ function revealWords(el,opt){
     var CH=17;
     Promise.all([(document.fonts&&document.fonts.ready)||Promise.resolve(),homeLoaded]).then(function(){ return new Promise(function(r){ setTimeout(r,150); }); }).then(function(){
       chars.forEach(function(e,i){ e.animate([{opacity:0},{opacity:1}],{duration:60,delay:i*CH,easing:'steps(1,jump-start)',fill:'both'}); });
-      setTimeout(function(){ cap.textContent=orig; },chars.length*CH+140);
+      setTimeout(function(){ if(chars[0]&&chars[0].isConnected)cap.textContent=orig; },chars.length*CH+140);
     });
   })();
   /* Sound off, затем переключатель языка: плавно проявляются из ниоткуда, по очереди */
@@ -745,7 +752,7 @@ function revealWords(el,opt){
     var DELAY=600, CH=8;
     return go.then(function(){ return new Promise(function(r){
       chars.forEach(function(e,i){ e.animate([{opacity:0},{opacity:1}],{duration:60,delay:DELAY+i*CH,easing:'steps(1,jump-start)',fill:'both'}); });
-      setTimeout(function(){ el.innerHTML=orig; r(); },DELAY+chars.length*CH+140);
+      setTimeout(function(){ if(chars[0]&&chars[0].isConnected)el.innerHTML=orig; r(); },DELAY+chars.length*CH+140);
     }); });
   }
   var ldDone=false; loaded.then(function(){ ldDone=true; });

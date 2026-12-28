@@ -1,6 +1,7 @@
 @font-face{font-family:"Manrope";src:url("../../shared/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("../../shared/fonts/JetBrainsMono-Variable.woff") format("woff");font-weight:100 800;font-display:swap}
 @font-face{font-family:"Plus Jakarta Sans";src:url("../../shared/fonts/PlusJakartaSans-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../../shared/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap;unicode-range:U+0400-04FF}
 :root,.th-light{
   --page:#E4E4E5; --ink:#242424; --mut:#6A6A6A; --val:#4E4E4E; --key:#989898; --soft:#989898;
   --panel:#FFFFFF; --ph:#EDECEC; --nb:#F0F0F0; --card:rgba(244,244,244,.4); --ring:rgba(255,255,255,.37);
@@ -188,3 +189,6 @@ html.anim .hero__t:not(.go),html.anim .hero__d:not(.go),html.anim .about__title:
 .themecopy{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;overflow:hidden;z-index:20;pointer-events:none;background:var(--page);color:var(--ink);clip-path:inset(0 0 100% 0)}
 .themecopy>.app{position:absolute;left:0;width:100%}
 #themering{display:none;position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:21;pointer-events:none;background:rgba(255,255,255,.55);clip-path:inset(0 0 100% 0)}
+/* смена языка: текст мягко гаснет и проявляется */
+.lang-fade :is(.hero,.card__tx,.card__m,.about__title,.about__info,.box>:not(.ring),.menu__label,.menu__close,.menu__links span:not(.mdot),.menu__cta>*,.cbt--lang){transition:opacity .18s ease!important}
+.lang-out :is(.hero,.card__tx,.card__m,.about__title,.about__info,.box>:not(.ring),.menu__label,.menu__close,.menu__links span:not(.mdot),.menu__cta>*,.cbt--lang){opacity:0!important}

@@ -36,12 +36,14 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(caseOn
 
 /* ================= СТРАНИЦЫ: Work / About, без переходов ================= */
 var page='home';
+I18N.apply();   // сохранённый русский — до того, как анимации разберут текст на буквы
+if(I18N.lang==='ru')document.title=I18N.t(location.hash==='#about'?'about':'work')+' — Dmitriy Umanchuk';
 function layer(p){ return document.querySelector('.page[data-layer="'+p+'"]'); }
 /* название вкладки и адрес: Work / About / открытый кейс */
 var BRAND=' — Dmitriy Umanchuk', SLUGS=['fastforest','polygate','norven'];
 function syncAddress(){
   var hash=caseOn?'#'+SLUGS[idx]:(page==='about'?'#about':'');
-  document.title=(caseOn?CASES[idx].t:(page==='about'?'About':'Work'))+BRAND;
+  document.title=(caseOn?CASES[idx].t:I18N.t(page==='about'?'about':'work'))+BRAND;
   try{ history.replaceState(null,'',hash||location.pathname+location.search); }catch(e){}
 }
 /* фото About и заставки видео грузятся после первого экрана (или сразу, когда понадобились) */
@@ -51,7 +53,7 @@ function setPage(p){
   if(p==='about')loadAbout();
   if(p===page)return;
   layer(page).hidden=true; layer(p).hidden=false; page=p; app.dataset.page=p; root.dataset.page=p; window.scrollTo(0,0);
-  var lb=document.getElementById('menu-label'); if(lb)lb.textContent=p==='about'?'about':'work';
+  var lb=document.getElementById('menu-label'); if(lb)lb.textContent=I18N.t(p==='about'?'about':'work').toLowerCase();
   [].forEach.call(menu.querySelectorAll('.mlink[data-go]'),function(a){ a.classList.toggle('is-active',a.getAttribute('data-go')===p); });
   drawRings(); syncAddress();
   if(p==='home')homeStart(); else if(p==='about')aboutStart();
@@ -76,6 +78,14 @@ if(window.ResizeObserver){ var ro=new ResizeObserver(function(es){ es.forEach(fu
 window.addEventListener('resize',drawRings); drawRings();
 [].forEach.call(document.querySelectorAll('.card__img'),function(e){ sqWatch(e,32); });
 [].forEach.call(menu.querySelectorAll('.cbt'),function(e){ sqWatch(e,16); });
+
+/* ================= ЯЗЫК: кнопка показывает текущий, по нажатию меняется ================= */
+(function(){
+  var btn=document.getElementById('lang'); if(!btn)return;
+  function paint(){ btn.textContent=I18N.lang.toUpperCase(); var lb=document.getElementById('menu-label'); if(lb)lb.textContent=I18N.t(page==='about'?'about':'work').toLowerCase(); }
+  paint();
+  btn.addEventListener('click',function(){ I18N.swap(I18N.lang==='ru'?'en':'ru',function(){ paint(); syncAddress(); }); });
+})();
 
 /* ================= КЕЙС: анимации один в один как в референсе 6g-studio ================= */
 var CASES=[
@@ -136,7 +146,7 @@ function setK(i){
   var c=CASES[i]; caseEl.setAttribute('data-k',c.k); panel.setAttribute('aria-label',c.t);
   var t=panel.querySelector('.case__t .ln > span'); if(t)t.textContent=c.t;
   var cv=valSpans(); c.r.forEach(function(x,n){ if(cv[n])cv[n].textContent=x; });
-  dEl.dataset.t=c.d; lineUp(); vidSync(); }
+  dEl.dataset.t=I18N.lang==='ru'?I18N.cases[i]:c.d; lineUp(); vidSync(); }
 function openCase(i){
   if(caseOn)return; caseOn=true; busy=false; idx=i|0; loadPosters(); cancelAn(); setMenu(false); setK(idx); syncAddress();
   cs.scrollTop=0; caseEl.classList.add('on'); caseEl.setAttribute('aria-hidden','false'); root.classList.add('lock');
@@ -290,7 +300,7 @@ cbg.addEventListener('click',closeCase);
   function kick(){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(frame); } }
   function paint(){
     var playing=!audio.paused&&!audio.ended;
-    snd.setAttribute('aria-pressed',playing?'true':'false'); snd.setAttribute('aria-label',playing?'Sound on':'Sound off');
+    snd.setAttribute('aria-pressed',playing?'true':'false'); snd.setAttribute('aria-label',I18N.t(playing?'sndOn':'sndOff'));
     tE=playing?1:0; tA=playing?1:0;
     if(reduce){ e=tE; am=0; draw(performance.now()); return; } kick(); }
   ['playing','pause','ended','error'].forEach(function(ev){ audio.addEventListener(ev,paint); });
@@ -331,7 +341,7 @@ function revealWords(el,opt){
     return last.finished.catch(function(){});
   }
   var start=opt.wait||Promise.resolve();
-  return start.then(function(){ return new Promise(function(r){ setTimeout(r,opt.delay||0); }); }).then(run).then(function(){ el.innerHTML=orig; el.removeAttribute('aria-label'); });
+  return start.then(function(){ return new Promise(function(r){ setTimeout(r,opt.delay||0); }); }).then(run).then(function(){ if(words[0].isConnected)el.innerHTML=orig; el.removeAttribute('aria-label'); });
 }
 function fontsReady(){ return (document.fonts&&document.fonts.ready)||Promise.resolve(); }
 
@@ -373,7 +383,7 @@ function typeIn(el,delay,step,done){
     t.parentNode.replaceChild(f,t); });
   el.classList.add('go');
   chars.forEach(function(e,i){ e.animate([{opacity:0},{opacity:1}],{duration:60,delay:delay+i*step,easing:'steps(1,jump-start)',fill:'both'}); });
-  setTimeout(function(){ el.innerHTML=orig; if(done)done(); },delay+chars.length*step+140); }
+  setTimeout(function(){ if(!chars.length||chars[0].isConnected)el.innerHTML=orig; if(done)done(); },delay+chars.length*step+140); }
 function startPage(p){
   if(!gateOpen||seen[p])return; seen[p]=true;
   var t=document.querySelector(p==='home'?'.hero__t':'.about__title');

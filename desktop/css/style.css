@@ -1,6 +1,7 @@
 @font-face{font-family:"Manrope";src:url("../../shared/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("../../shared/fonts/JetBrainsMono-Variable.woff") format("woff");font-weight:100 800;font-display:swap}
 @font-face{font-family:"Plus Jakarta Sans";src:url("../../shared/fonts/PlusJakartaSans-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("../../shared/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap;unicode-range:U+0400-04FF}
 :root{
   --ease:cubic-bezier(.65,0,.35,1);
   --page:#E4E4E5;        /* Background */
@@ -88,3 +89,6 @@ button{all:unset;box-sizing:border-box;cursor:pointer}
   .tick-roll{transition-duration:.01s}
   .layer,.left,.right{transition-duration:.01s}
 }
+/* смена языка: текст мягко гаснет и проявляется */
+.lang-fade :is(.left__title,.left__desc,.about__title,.info-p,.nav .tick-mask,.touch .tick-mask,.snd__t,.carousel){transition:opacity .18s ease!important}
+.lang-out :is(.left__title,.left__desc,.about__title,.info-p,.nav .tick-mask,.touch .tick-mask,.snd__t,.carousel){opacity:0!important}

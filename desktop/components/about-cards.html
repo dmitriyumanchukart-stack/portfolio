@@ -18,6 +18,7 @@ canvas{display:block;width:100%;height:100%}
   <a href="https://www.instagram.com/umanchuk.art/?hl=ru" target="_blank" rel="noopener noreferrer">Instagram</a>
   <a href="https://www.linkedin.com/in/dmitriy-umanchuk-284522368/" target="_blank" rel="noopener noreferrer">Linkedin</a>
 </div>
+<script src="../../shared/js/i18n.js?v=20261229h"></script>
 <script>
 (function(){
 'use strict';
@@ -112,18 +113,18 @@ function wrap(x,text,w){ var out=[], line=''; text.split(' ').forEach(function(w
 function label(x,s){ font(x,400,12,-.48,C('label'),true); T(x,s.toUpperCase(),PAD,PAD,16); }
 /* высоты считаются той же функцией, что и рисование */
 function experiences(x){
-  var y=PAD+16+32; label(x,'Experiences');
-  JOBS.forEach(function(j,i){ if(i)y+=24;
-    font(x,600,16,-.16,C('#242424')); T(x,j[0].toLowerCase(),PAD,y,20); y+=20+4;
+  var y=PAD+16+32; label(x,I18N.t('experiences'));
+  var ru=I18N.lang==='ru'; JOBS.forEach(function(j,i){ if(i)y+=24;
+    font(x,600,16,-.16,C('#242424')); T(x,(ru?j[0].replace('Now','по н.в.'):j[0]).toLowerCase(),PAD,y,20); y+=20+4;
     font(x,500,14,0,C('#4e4e4e')); T(x,j[1].toLowerCase(),PAD,y,18); y+=18+16;
-    font(x,300,14,0,C('#989898')); wrap(x,j[2].toLowerCase(),CW-PAD*2).forEach(function(l){ T(x,l,PAD,y,18); y+=18; }); });
+    font(x,300,14,0,C('#989898')); wrap(x,(ru?I18N.jobs[i]:j[2]).toLowerCase(),CW-PAD*2).forEach(function(l){ T(x,l,PAD,y,18); y+=18; }); });
   return y+PAD; }
 function capabilities(x){
-  var y0=PAD+16+32; label(x,'Capabilities'); font(x,500,14,0,C('#242424'));
+  var y0=PAD+16+32; label(x,I18N.t('capabilities')); font(x,500,14,0,C('#242424'));
   SKILLS.forEach(function(col,c){ col.forEach(function(s,i){ T(x,s.toLowerCase(),PAD+c*(131+81),y0+i*26,18); }); });
   return y0+18*3+8*2+PAD; }
 function social(x){
-  var y=PAD+16+32, px=PAD; label(x,'Social'); font(x,500,14,0,C('#242424'));
+  var y=PAD+16+32, px=PAD; label(x,I18N.t('social')); font(x,500,14,0,C('#242424'));
   LINKS.forEach(function(k){
     var w=Math.round(x.measureText(k.t).width);
     k.box={x:px,y:y-4,w:w+8+18,h:26};
@@ -187,6 +188,7 @@ function startIntro(){ if(started)return; started=true; t0=performance.now()+200
 window.addEventListener('message',function(e){ var d=e.data; if(!d||e.source!==parent)return;
   if(d.type==='theme'&&DARK!==!!d.dark){ DARK=!!d.dark; cards.forEach(function(r){ r.stale=true; }); dirty=4;  /* скрытый экран перерисовываем сразу, иначе при показе на миг виден кадр в старой теме */ if(!visible&&fontsOk&&W>1)render(performance.now()); }
   if(d.type==='intro-start')startIntro();
+  if(d.type==='lang'){ I18N.set(d.lang); cards.forEach(function(r){ r.stale=true; }); measure(); layout(); dirty=4; if(!visible&&fontsOk&&W>1)render(performance.now()); }
   if(d.type==='about-visible'){ visible=!!d.v; if(visible){ tgt=pos=0; vel=0; mx=-1; hover(); last=performance.now(); layout(); } }
   if(d.type==='wheel')wheel(d.d);
   if(d.type==='key')key(d.k);

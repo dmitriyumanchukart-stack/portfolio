@@ -23,6 +23,7 @@ canvas{display:block;width:100%;height:100%}
 <div id="stage"></div>
 <div id="vw" aria-hidden="true"><div class="c"><i><svg width="10" height="10" viewBox="0 0 11 11" fill="none"><path d="M6.7474 4.08268L10.4141 0.416016M10.4141 3.74935V0.416016H7.08073M6.7474 6.74935L10.4141 10.416M7.08073 10.416H10.4141V7.08268M4.08073 6.74935L0.414062 10.416M0.414062 7.08268V10.416H3.7474M4.08073 4.08268L0.414062 0.416016M3.7474 0.416016H0.414062V3.74935" stroke="#0C0B0D" stroke-width="0.833333" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>View work</b></div></div>
 <script src="work-cards-images.js?v=20261229c"></script>
+<script src="../../shared/js/i18n.js?v=20261229h"></script>
 <script>
 (function(){
 'use strict';
@@ -128,7 +129,7 @@ function paint(r){
   function font(weight,size,ls,color){ x.font=weight+' '+size+'px "Manrope",system-ui,sans-serif'; if('letterSpacing' in x)x.letterSpacing=ls+'px'; x.fillStyle=color; }
   x.textAlign='left';
   font(600,24,-.48,DARK?'#f2f2f2':'#242424'); T(x,c.title,37,390.58,28);
-  font(300,14,0,DARK?'#989898':'#6a6a6a'); wrap(x,c.desc.toLowerCase(),c.dw).forEach(function(l,i){ T(x,l,37,434.58+i*18,18); });
+  font(300,14,0,DARK?'#989898':'#6a6a6a'); wrap(x,(I18N.lang==='ru'?I18N.cards[c.title.split('.')[0]]:c.desc).toLowerCase(),c.dw).forEach(function(l,i){ T(x,l,37,434.58+i*18,18); });
   font(600,14,-.14,DARK?'#c6c6c6':'#4e4e4e'); T(x,c.kind,37,508.58,18); T(x,c.year,476-x.measureText(c.year).width,508.58,18);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,r.tex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
@@ -166,6 +167,8 @@ function up(e){ if(!drag)return; drag=false; kick(); if(performance.now()-lt>90)
   if(moved<=6&&e.type==='pointerup'){ vel=0; var r=hit(e.clientX,e.clientY); if(r&&r.c.open!==null&&!modalOn){ try{parent.postMessage({type:'open-case',index:r.c.open},'*');}catch(_){} } } }
 stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
 var vw=document.getElementById('vw'), mx=-1, my=-1;
+function vwText(){ vw.querySelector('b').textContent=I18N.t('view'); }
+vwText();
 function vwHide(){ vw.classList.remove('on'); stage.classList.remove('vw'); }
 function vwUpdate(){ var r=mx<0||modalOn||!started?null:hit(mx,my); if(r&&r.c.open!==null){ vw.style.transform='translate('+(mx+4)+'px,'+(my-10)+'px)'; vw.classList.add('on'); stage.classList.add('vw'); } else vwHide(); }
 function hover(e){ if(e.pointerType==='touch')return; mx=e.clientX; my=e.clientY; vwUpdate(); }
@@ -179,6 +182,7 @@ function startIntro(){ if(started)return; started=true; var now=performance.now(
 window.addEventListener('message',function(e){ var d=e.data; if(!d||e.source!==parent)return;
   if(d.type==='theme'&&DARK!==!!d.dark){ DARK=!!d.dark; cards.forEach(function(r){ r.stale=true; }); dirty=4;  /* скрытый экран перерисовываем сразу, иначе при показе на миг виден кадр в старой теме */ if(!visible&&W>1)render(performance.now()); }
   if(d.type==='intro-start')startIntro();
+  if(d.type==='lang'){ I18N.set(d.lang); vwText(); cards.forEach(function(r){ r.stale=true; }); dirty=4; if(!visible&&W>1)render(performance.now()); }
   if(d.type==='carousel-visible'){ visible=!!d.v; if(visible){ /* пока страница была скрыта, размер мог быть нулевым (открыли сразу #about) */ if(Math.max(stage.clientWidth,1)!==W||Math.max(stage.clientHeight,1)!==H)layout(); dirty=4; last=performance.now(); } }
   if(d.type==='wheel')wheel(d.d);
   if(d.type==='key')key(d.k);
