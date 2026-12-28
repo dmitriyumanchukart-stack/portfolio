@@ -3,80 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../route.js?v=20261225b"></script>
+<script src="../shared/js/route.js?v=20261229a"></script>
 <script>document.documentElement.className=location.hash==="#about"?"pre loading start-about":"pre loading";setTimeout(function(){var l=document.getElementById("loader");if(l)l.classList.add("is-done");document.documentElement.classList.remove("loading")},12000);</script>
-<meta name="theme-color" content="#FFFCFA">
+<meta name="theme-color" content="#E4E4E5">
 <meta name="color-scheme" content="light">
-<title>Dmitriy Umanchuk — Product Designer</title>
-<style id="loader-css">#loader{position:fixed;inset:0;z-index:100;background:#FFFCFA;display:flex;align-items:center;justify-content:center;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;transition:opacity .6s ease,visibility 0s linear .6s}
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<title>Work — Dmitriy Umanchuk</title>
+<meta name="description" content="Giving ideas a form people can interact with">
+<link rel="icon" type="image/png" href="../shared/img/meta/favicon.png">
+<link rel="apple-touch-icon" href="../shared/img/meta/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dmitriyumanchukart-stack.github.io/portfolio/">
+<meta property="og:title" content="Dmitriy Umanchuk — Product Designer">
+<meta property="og:description" content="Giving ideas a form people can interact with">
+<meta property="og:image" content="https://dmitriyumanchukart-stack.github.io/portfolio/shared/img/meta/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dmitriyumanchukart-stack.github.io/portfolio/shared/img/meta/share.png">
+<script>/* вертикальный планшет: та же мобильная вёрстка, увеличенная в 1.5 раза; телефоны (в т.ч. горизонтально) без изменений */
+(function(){function f(){var w=innerWidth,phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+  var k=!phone&&w>=600&&innerHeight>w?Math.min(w/390,1.5):1;
+  window.UI_K=k;document.documentElement.style.fontSize=k===1?'':16*k+'px';}
+addEventListener('resize',f);f();})();</script>
+<style id="loader-css">#loader{position:fixed;inset:0;z-index:100;background:#E4E4E5;display:flex;align-items:center;justify-content:center;font-family:"Manrope",system-ui,sans-serif;transition:opacity .6s ease,visibility 0s linear .6s}
 #loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
-#loader .ld{width:168px;color:#110C0A}
-#loader .ld__row{display:flex;justify-content:space-between;font-size:12px;line-height:16px;letter-spacing:-.12px;margin-bottom:12px}
-#loader .ld__row span:last-child{font-variant-numeric:tabular-nums;color:#877E7B}
-#loader .ld__bar{display:block;height:2px;border-radius:2px;background:rgba(17,12,10,.1);overflow:hidden}
-#loader .ld__bar b{display:block;height:100%;width:100%;background:#110C0A;transform:scaleX(0);transform-origin:left}
+#loader .ld{width:10.5rem;color:#242424}
+#loader .ld__row{display:flex;justify-content:space-between;font-size:.75rem;line-height:1rem;letter-spacing:-.0075rem;margin-bottom:.75rem}
+#loader .ld__row span:last-child{font-variant-numeric:tabular-nums;color:#989898}
+#loader .ld__bar{display:block;height:.125rem;border-radius:.125rem;background:rgba(17,12,10,.1);overflow:hidden}
+#loader .ld__bar b{display:block;height:100%;width:100%;background:currentColor;transform:scaleX(0);transform-origin:left}
+:root[data-theme="dark"],:root[data-theme="dark"] body,:root[data-theme="dark"] #loader{background:#1B1B1B}
+:root[data-theme="dark"] #loader .ld{color:#F2F2F2}
+:root[data-theme="dark"] #loader .ld__bar{background:rgba(255,255,255,.1)}
 html.loading,html.loading body{overflow:hidden}</style>
-<link rel="stylesheet" href="css/style.css?v=20261225b">
+<link rel="stylesheet" href="css/style.css?v=20261229a">
 </head>
 <body>
 <div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ld__row"><span>Loading</span><span id="ld-n">0%</span></div><i class="ld__bar"><b id="ld-b"></b></i></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 18 18"><path d="M13.5004 10.9312L13.5004 4.49303L7.06215 4.49303" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.49957 13.5L13.5004 4.49957" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
+<i id="bg-size" aria-hidden="true"></i>
+<canvas class="bg" id="bg-light" aria-hidden="true"></canvas>
+<canvas class="bg" id="bg-dark" aria-hidden="true"></canvas>
 <main class="app" id="app" data-page="home">
 
-  <!-- ГЛАВНАЯ -->
+  <!-- ГЛАВНАЯ: мобильный макет 1931:7510 -->
   <section class="page page--home" data-layer="home">
-    <img class="bgl" src="assets/img/backgrounds/home.webp" alt="" aria-hidden="true">
     <header class="hero">
-      <div class="hero__in">
-        <h1 class="hero__t">Exploring design, technology and visual communication.</h1>
-        <p class="hero__d">Giving ideas a form people can interact with</p>
-      </div>
+      <p class="hero__d">Giving ideas a form people can interact with</p>
+      <h1 class="hero__t">Exploring design, technology and visual communication</h1>
     </header>
     <div class="list" id="list">
-      <a class="card" href="#" data-case="0"><div class="card__img"><img src="assets/img/cases/fastforest/cover.webp" alt="FastForest"></div><p class="cap"><span>FastForest</span><span>Category / Mobile app</span></p></a>
-      <a class="card" href="#" data-case="1"><div class="card__img"><img src="assets/img/cases/polygate/cover.webp" alt="PolyGate.AI"></div><p class="cap"><span>PolyGate.AI</span><span>Category / Web platform</span></p></a>
-      <div class="card card--stub" aria-hidden="true"><div class="card__img"></div><p class="cap"><span>No name</span><span>Type / -</span></p></div>
+      <a class="card glass ap" data-r="40" href="#" data-case="0">
+        <div class="card__img"><img src="assets/img/cases/fastforest/cover.webp" alt="fastforest"></div>
+        <div class="card__tx"><h2 class="card__t">fastforest</h2><p class="card__d">The main goal was to bring asset acquisition and asset management together in one system. Investors choose the...</p></div>
+        <p class="card__m"><span>mobile app</span><span>2026</span></p>
+      </a>
+      <a class="card glass ap" data-r="40" href="#" data-case="1">
+        <div class="card__img"><img src="assets/img/cases/polygate/cover.webp" alt="polygate.ai"></div>
+        <div class="card__tx"><h2 class="card__t">polygate.ai</h2><p class="card__d">A platform that brings together work with AI agents on the Polymarket prediction market. I designed the user journey, from...</p></div>
+        <p class="card__m"><span>web platform</span><span>2026</span></p>
+      </a>
+      <a class="card glass ap" data-r="40" href="#" data-case="2">
+        <div class="card__img"><img src="assets/img/cases/norven/cover.webp" alt="norven"></div>
+        <div class="card__tx"><h2 class="card__t">norven</h2><p class="card__d">A finance tracking app that turns daily bookkeeping into a quick conversation with an AI assistant. I built the user flow...</p></div>
+        <p class="card__m"><span>mobile app</span><span>2025</span></p>
+      </a>
     </div>
   </section>
 
-  <!-- ABOUT -->
+  <!-- ABOUT: мобильный макет 1978:13452 -->
   <section class="page page--about" data-layer="about" hidden>
-    <img class="bgl" src="assets/img/backgrounds/about.webp" alt="" aria-hidden="true">
     <div class="about">
       <h2 class="about__title">Come on in,<br>get to know me</h2>
-      <div class="rows">
-        <div class="row"><span class="lbl">Info</span>
-          <div class="val val--info"><p class="info">Hi, I’m Dmitry, a product designer.<br><br>I find the points where users and products connect, bringing together technology, structure and concept.<br><br>I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn’t work, I experiment.</p>
-            <div class="avatar" id="avatar" role="button" tabindex="0" aria-label="Change photo"><div class="avatar__in" id="avatar-in"><img id="about-photo" class="about__photo on" src="assets/img/about/photo-1.webp" alt="Dmitry" draggable="false"><img class="about__photo" src="assets/img/about/photo-2.webp" alt="" draggable="false"><img class="about__photo" src="assets/img/about/photo-3.webp" alt="" draggable="false"><img class="about__photo" src="assets/img/about/photo-4.webp" alt="" draggable="false"><img class="about__photo" src="assets/img/about/photo-5.webp" alt="" draggable="false"><img class="about__photo" src="assets/img/about/photo-6.webp" alt="" draggable="false"></div></div></div></div>
-        <div class="row"><span class="lbl">Experiences</span>
-          <div class="val val--stack">
-            <div><p>2026 - Now</p><p class="dim">Web3Eco AG</p></div>
-            <div><p>2025</p><p class="dim">Warax Digital Limited</p></div>
-            <div><p>2023</p><p class="dim">Freelance</p></div>
-          </div></div>
-        <div class="row"><span class="lbl">Capabilities</span>
-          <div class="val val--cols">
-            <div><p>Interface design</p><p>Web design</p><p>Design systems</p></div>
-            <div><p>Mobile App Design</p><p>Social creatives</p><p>User flows</p></div>
-          </div></div>
-        <div class="row"><span class="lbl">Social</span>
-          <div class="val val--links">
-            <a href="https://www.instagram.com/umanchuk.art/?hl=ru" target="_blank" rel="noopener noreferrer">Instagram<svg width="18" height="18"><use href="#i-arrow"/></svg></a>
-            <a href="https://www.linkedin.com/in/dmitriy-umanchuk-284522368/" target="_blank" rel="noopener noreferrer">Linkedin<svg width="18" height="18"><use href="#i-arrow"/></svg></a>
-          </div></div>
-        <div class="row"><span class="lbl">Portfolio</span>
-          <div class="val val--links">
-            <a href="https://www.behance.net/dmitriyumanchuk" target="_blank" rel="noopener noreferrer">Behance<svg width="18" height="18"><use href="#i-arrow"/></svg></a>
-          </div></div>
-      </div>
-    </div>
-    <div class="play">
-      <p class="play__cap">You can play around with this</p>
-      <iframe class="play__scene" id="pixel-scene" title="Interactive 3D pixel room" scrolling="no"></iframe>
+      <div class="avatar ap" id="avatar" role="button" tabindex="0" aria-label="Change photo"><div class="avatar__in"><img class="about__photo on" id="about-photo" data-src="assets/img/about/photo-01.webp" alt="Dmitry" draggable="false"><img class="about__photo" data-src="../shared/img/about/photo-02.webp" alt="" draggable="false"><img class="about__photo" data-src="../shared/img/about/photo-03.webp" alt="" draggable="false"><img class="about__photo" data-src="../shared/img/about/photo-04.webp" alt="" draggable="false"><img class="about__photo" data-src="../shared/img/about/photo-05.webp" alt="" draggable="false"><img class="about__photo" data-src="../shared/img/about/photo-06.webp" alt="" draggable="false"><i class="avatar__glint" aria-hidden="true"></i></div></div>
+      <div class="about__info"><p>Hi, I’m Dmitry, a product designer.</p><p>I find the points where users and products connect, bringing together technology, structure and concept.</p><p>I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn’t work, I experiment.</p></div>
+      <div class="box glass ap" data-r="36"><h3 class="lbl">Experiences</h3><div class="jobs"><div class="job"><p class="job__y">2026 - Now</p><p class="job__c">Web3Eco AG</p><p class="job__d">I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn’t work, I experiment.</p></div><div class="job"><p class="job__y">2025</p><p class="job__c">Warax Digital Limited</p><p class="job__d">I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn’t work, I experiment.</p></div><div class="job"><p class="job__y">2023</p><p class="job__c">Freelance</p><p class="job__d">I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn’t work, I experiment.</p></div></div></div>
+      <div class="box glass ap" data-r="36"><h3 class="lbl">Capabilities</h3><div class="cols"><ul><li>Interface design</li><li>Web design</li><li>Design systems</li></ul><ul><li>Mobile App Design</li><li>Social creatives</li><li>User flows</li></ul></div></div>
+      <div class="box glass ap" data-r="36"><h3 class="lbl">Social</h3><div class="soc">
+        <a href="https://www.instagram.com/umanchuk.art/?hl=ru" target="_blank" rel="noopener noreferrer">Instagram<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="https://www.linkedin.com/in/dmitriy-umanchuk-284522368/" target="_blank" rel="noopener noreferrer">Linkedin<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div></div>
     </div>
   </section>
+
+</main>
 
   <!-- МЕНЮ -->
   <nav class="menu" id="menu" aria-label="Menu">
@@ -92,6 +105,7 @@ html.loading,html.loading body{overflow:hidden}</style>
       </button>
       <div class="menu__ctl">
         <button class="cbt cbt--snd" id="snd" type="button" aria-label="Sound"><span class="mwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+        <button class="cbt cbt--theme" id="theme" type="button" aria-label="Dark theme" aria-pressed="false"><svg class="i-s" width="20" height="20" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width=".8333" stroke-linecap="round"><path d="M5.0026 1.2526V.8359M5.0026 9.1693V8.7526M8.7526 5.0026H9.1693M.8359 5.0026H1.2526M7.7109 2.2943L8.3359 1.6693M1.6693 8.3359L2.2943 7.7109M1.6693 1.6693L2.2943 2.2943M7.7109 7.7109L8.3359 8.3359"/><circle cx="5.0026" cy="5.0026" r="1.6667"/></svg><svg class="i-m" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8C14 9.18669 13.6481 10.3467 12.9888 11.3334C12.3295 12.3201 11.3925 13.0892 10.2961 13.5433C9.19975 13.9974 7.99335 14.1162 6.82946 13.8847C5.66558 13.6532 4.59648 13.0818 3.75736 12.2426C2.91825 11.4035 2.3468 10.3344 2.11529 9.17054C1.88378 8.00666 2.0026 6.80026 2.45673 5.7039C2.91085 4.60754 3.67989 3.67047 4.66658 3.01118C5.65328 2.35189 6.81331 2 8 2C7.53133 2.37507 7.14703 2.84478 6.8722 3.37845C6.59737 3.91212 6.43819 4.49775 6.40505 5.09712C6.3719 5.69648 6.46554 6.29609 6.67986 6.85681C6.89417 7.41753 7.22434 7.92674 7.6488 8.35121C8.07326 8.77567 8.58247 9.10583 9.14319 9.32015C9.70391 9.53446 10.3035 9.6281 10.9029 9.59496C11.5023 9.56181 12.0879 9.40263 12.6216 9.1278C13.1552 8.85297 13.6249 8.46867 14 8Z"/></svg></button>
         <button class="cbt cbt--lang" id="lang" type="button" aria-label="Language">EN</button>
       </div>
     </div>
@@ -123,49 +137,55 @@ html.loading,html.loading body{overflow:hidden}</style>
             <p class="case__d" id="case-d"></p>
             <div class="case__rows">
               <p class="crow"><span class="clbl"><span>Category</span></span><span class="cv"><span>Mobile App</span></span></p>
-              <p class="crow"><span class="clbl"><span>Year</span></span><span class="cv"><span>2025</span></span></p>
+              <p class="crow"><span class="clbl"><span>Year</span></span><span class="cv"><span>2026</span></span></p>
               <p class="crow"><span class="clbl"><span>Industry</span></span><span class="cv"><span>Fintech, Investments</span></span></p>
             </div>
           </div>
           <div class="case__ph" id="case-ph">
             <div class="cg" data-g="ff">
-              <div class="ph"><img src="assets/img/cases/fastforest/1.webp" alt="" width="1368" height="1480" loading="lazy" decoding="async"></div>
-              <div class="pv" style="aspect-ratio:1250/1110"><video muted loop playsinline preload="none" poster="assets/video/fastforest/video-2-poster.webp" aria-hidden="true"><source src="assets/video/fastforest/video-2.mp4" type="video/mp4"><source src="assets/video/fastforest/video-2.webm" type="video/webm"></video></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/3.webp" alt="" width="1368" height="1020" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/4.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/5.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/6.webp" alt="" width="1368" height="1600" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/7.webp" alt="" width="1368" height="1600" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/8.webp" alt="" width="1368" height="1520" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/fastforest/9.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
-              <div class="pv" style="aspect-ratio:1200/1332"><video muted loop playsinline preload="none" poster="assets/video/fastforest/video-1-poster.webp" aria-hidden="true"><source src="assets/video/fastforest/video-1.mp4" type="video/mp4"><source src="assets/video/fastforest/video-1.webm" type="video/webm"></video></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/01.webp" alt="" width="1368" height="1480" loading="lazy" decoding="async"></div>
+              <div class="pv" style="aspect-ratio:1250/1110"><video muted loop playsinline preload="none" data-poster="assets/video/fastforest/02-video-poster.webp" aria-hidden="true"><source src="assets/video/fastforest/02-video.mp4" type="video/mp4"><source src="../shared/video/fastforest/02-video.webm" type="video/webm"></video></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/03.webp" alt="" width="1368" height="1020" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/04.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/05.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/06.webp" alt="" width="1368" height="1600" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/07.webp" alt="" width="1368" height="1600" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/08.webp" alt="" width="1368" height="1520" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/fastforest/09.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
+              <div class="pv" style="aspect-ratio:1200/1332"><video muted loop playsinline preload="none" data-poster="assets/video/fastforest/10-video-poster.webp" aria-hidden="true"><source src="assets/video/fastforest/10-video.mp4" type="video/mp4"><source src="../shared/video/fastforest/10-video.webm" type="video/webm"></video></div>
               <div class="ph"><img src="assets/img/cases/fastforest/11.webp" alt="" width="1368" height="1016" loading="lazy" decoding="async"></div>
             </div>
             <div class="cg" data-g="pg">
-              <div class="ph"><img src="assets/img/cases/polygate/1.webp" alt="" style="aspect-ratio:342/370" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/2.webp" alt="" style="aspect-ratio:342/400" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/3.webp" alt="" style="aspect-ratio:342/400" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/4.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/5.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/6.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/7.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/8.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
-              <div class="ph"><img src="assets/img/cases/polygate/9.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/01.webp" alt="" style="aspect-ratio:342/370" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/02.webp" alt="" style="aspect-ratio:342/400" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/03.webp" alt="" style="aspect-ratio:342/400" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/04.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/05.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/06.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/07.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/08.webp" alt="" style="aspect-ratio:342/380" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/polygate/09.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
               <div class="ph"><img src="assets/img/cases/polygate/10.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
+            </div>
+            <div class="cg" data-g="nv">
+              <div class="ph"><img src="assets/img/cases/norven/01.webp" alt="" style="aspect-ratio:342/370" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/norven/02.webp" alt="" style="aspect-ratio:342/370" loading="lazy" decoding="async"></div>
+              <div class="ph"><img src="assets/img/cases/norven/03.webp" alt="" style="aspect-ratio:342/253" loading="lazy" decoding="async"></div>
             </div>
           </div>
         </div>
       </div>
       <div class="case__nav">
-        <button class="nb" id="case-prev" type="button" aria-label="Previous case"><svg width="16" height="13" viewBox="0 0 11 9" fill="none" aria-hidden="true"><path d="M4.01562 7.58203L0.444972 4.01138L4.01563 0.440724" stroke="currentColor" stroke-width="0.882369" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.03125 4.00977L0.548796 4.00977" stroke="currentColor" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4453 4.00977L8.4041 4.00977" stroke="currentColor" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="nb" id="case-x" type="button" aria-label="Close case"><svg width="16" height="16" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M3.73177 1.5115V3.73372H1.50955M3.73177 3.73372L0.398438 0.400391M3.73177 9.28928V7.06706H1.50955M3.73177 7.06706L0.398438 10.4004M7.0651 1.5115V3.73372H9.28733M7.0651 3.73372L10.3984 0.400391M7.0651 9.28928V7.06706H9.28733M7.0651 7.06706L10.3984 10.4004" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="nb" id="case-next" type="button" aria-label="Next case"><svg width="16" height="13" viewBox="0 0 11 9" fill="none" aria-hidden="true"><path d="M6.92969 0.441406L10.5003 4.01206L6.92969 7.58271" stroke="currentColor" stroke-width="0.882369" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.91406 4.01172H10.3965" stroke="currentColor" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M0.5 4.01172H2.54121" stroke="currentColor" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="nb" id="case-prev" type="button" aria-label="Previous case"><svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7188 29L15.0038 23L20.7188 17" stroke-width="1.41"/><path d="M23.9375 23.0039H15.1626M31 23.0039H27.733" stroke-width="1.6"/></svg></button>
+        <button class="nb" id="case-x" type="button" aria-label="Close case"><svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.3333 16.7778V20.3333H16.7778M20.3333 20.3333L15 15M20.3333 29.2222V25.6667H16.7778M20.3333 25.6667L15 31M25.6667 16.7778V20.3333H29.2222M25.6667 20.3333L31 15M25.6667 29.2222V25.6667H29.2222M25.6667 25.6667L31 31" stroke-width="1.28"/></svg></button>
+        <button class="nb" id="case-next" type="button" aria-label="Next case"><svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25.2812 17L30.9962 23L25.2812 29" stroke-width="1.41"/><path d="M22.0625 22.9961H30.8374M15 22.9961H18.267" stroke-width="1.6"/></svg></button>
       </div>
       </div>
     </div>
   </section>
 
-</main>
-<script src="js/main.js?v=20261225b"></script>
+<div id="themering" aria-hidden="true"></div>
+<script src="js/background.js?v=20261229a"></script>
+<script src="js/main.js?v=20261229a"></script>
 </body>
 </html>

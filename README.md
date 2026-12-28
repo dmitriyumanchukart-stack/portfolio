@@ -1,32 +1,37 @@
 # Dmitriy Umanchuk — Portfolio
 
-Статический сайт (HTML/CSS/JS), сборка не нужна.
+Статический сайт (HTML/CSS/JS). Сборка и зависимости не нужны.
 
 ## Структура
 ```
-index.html, route.js   — невидимый переключатель версий по ширине окна
-desktop/               — десктоп (от 901px)
-mobile/                — мобильная версия (показывается и на планшетах, до 900px)
-shared/                — общее для обеих версий: fonts/, audio/
-  desktop|mobile/
-    index.html
-    css/style.css
-    js/main.js
-    components/        — cases-carousel.html (карусель кейсов, только desktop), room-3d.html (3D-комната на About)
-    assets/img/        — about/ (фото), cases/<кейс>/ (обложка и экраны), backgrounds/ (градиенты)
-    assets/video/      — <кейс>/video-N.mp4|webm + постер
+index.html               вход: выбирает версию по устройству и ширине окна
+desktop/                 версия для компьютера и планшета горизонтально (от 901px)
+  index.html             страницы Work, About и окно кейса
+  css/style.css
+  js/main.js             логика страницы
+  js/background-dark.js  фон тёмной темы
+  components/            work-cards.html, about-cards.html (WebGL-карточки), work-cards-images.js
+  assets/img/            about/, backgrounds/, cases/<кейс>/NN.webp
+  assets/video/<кейс>/   NN-video.mp4 и заставка
+mobile/                  версия для телефонов, планшета вертикально и узких окон
+  index.html, css/style.css
+  js/main.js, js/background.js
+  assets/                img/about, img/cases/<кейс> (cover + NN), video/<кейс>
+shared/                  общее: js/route.js, fonts/, audio/, img/ (meta/ — значок и превью ссылки), video/
 ```
-Рабочие папки `_archive/` и `_sources/` и файл `ЖУРНАЛ.md` остаются только локально (в `.gitignore`).
+NN в именах файлов кейса — место картинки или видео в галерее.
 
-## Проверка версий в браузере
-`.../index.html?site=mobile` (или `desktop`) принудительно выбирает версию; `?site=auto` возвращает автоматический выбор.
-Ссылка `.../#about` открывает страницу About.
+## Размеры
+- Desktop растягивается пропорционально макету 1280×832, включая окно кейса.
+- Mobile сделан по макету 390. На вертикальном планшете (от 600px) всё увеличено в 1.5 раза: размеры в `mobile/css/style.css` заданы в rem (16px = 1rem), множитель ставит скрипт в `mobile/index.html`.
 
-## Планшет
-Пока отдельной версии нет: до 900px показывается mobile (растягивается по ширине).
-Когда появится папка `tablet/` — в `route.js` поставить `HAS_TABLET = true`.
+## Адреса
+`#about`, `#fastforest`, `#polygate`, `#norven`. Версию можно выбрать вручную: `?site=desktop`, `?site=mobile`, `?site=auto`.
 
 ## Публикация на GitHub Pages
-Settings → Pages → Source: Deploy from a branch → `main` / `(root)`.
-Сайт: `https://<логин>.github.io/<репозиторий>/`. Пути относительные, имена файлов латиницей без пробелов; `.nojekyll` отключает Jekyll.
-Сторонняя зависимость: three.js (cdnjs) для 3D-комнаты на About.
+Залить содержимое этой папки в репозиторий, затем Settings → Pages → Deploy from a branch → `main` / `(root)`.
+`.nojekyll` отключает обработку Jekyll.
+Превью ссылки указано полным адресом `dmitriyumanchukart-stack.github.io/portfolio` (в трёх `index.html`); при смене адреса заменить.
+
+## После правок
+Увеличить номер `?v=` в ссылках на изменённые файлы, чтобы браузер не взял старую копию.

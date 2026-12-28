@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work cards</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none;cursor:default}
+#stage.drag{cursor:default}
+canvas{display:block;width:100%;height:100%}
+@font-face{font-family:"JetBrains Mono";src:url("../../shared/fonts/JetBrainsMono-Variable.woff") format("woff");font-weight:100 800;font-display:swap}
+/* курсор-плашка VIEW WORK (макет 2055 / компонент 3473) */
+#stage.vw{cursor:none}
+#vw{position:fixed;left:0;top:0;pointer-events:none;z-index:5;will-change:transform;visibility:hidden;transition:visibility 0s linear .22s}
+#vw.on{visibility:visible;transition:none}
+#vw .c{display:flex;gap:2px;height:20px;transform-origin:0 0;transform:scale(.6);transition:transform .22s ease-in;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#fff}
+#vw.on .c{transform:none;transition:transform .42s cubic-bezier(.16,1,.3,1)}
+#vw i{width:20px;height:20px;background:#92f25b;border-radius:4px;display:flex;align-items:center;justify-content:center}
+#vw i svg{display:block;transform:scale(0);transition:transform .15s ease-in}
+#vw.on i svg{transform:none;transition:transform .4s cubic-bezier(.34,1.56,.64,1) .12s}
+#vw b{font-weight:400;padding:2px 4px;background:#0c0b0d;border-radius:4px;white-space:nowrap;clip-path:inset(0 100% 0 0 round 4px);transition:clip-path .22s ease-in}
+#vw.on b{clip-path:inset(0 round 4px);transition:clip-path .42s cubic-bezier(.16,1,.3,1)}
+@font-face{font-family:"Manrope";src:url("../../shared/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
+</style></head><body>
+<div id="stage"></div>
+<div id="vw" aria-hidden="true"><div class="c"><i><svg width="10" height="10" viewBox="0 0 11 11" fill="none"><path d="M6.7474 4.08268L10.4141 0.416016M10.4141 3.74935V0.416016H7.08073M6.7474 6.74935L10.4141 10.416M7.08073 10.416H10.4141V7.08268M4.08073 6.74935L0.414062 10.416M0.414062 7.08268V10.416H3.7474M4.08073 4.08268L0.414062 0.416016M3.7474 0.416016H0.414062V3.74935" stroke="#0C0B0D" stroke-width="0.833333" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>View work</b></div></div>
+<script src="work-cards-images.js?v=20261229a"></script>
+<script>
+(function(){
+'use strict';
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var stage=document.getElementById('stage');
+var cv=document.createElement('canvas'); stage.appendChild(cv);
+var gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});
+/* Glass сверху и снизу — те же значения, что в прежней карусели */
+var SG_BAND=.13, SG_STR=.6, SG_CURVE=1., SG_CA=.01;
+var SQ_S=.6;
+function sqCorner(R,s,B){ if(R<=0)return null; R=Math.min(R,B); var D=Math.PI/180, p=(1+s)*R; s=Math.min(s,B/R-1); p=Math.min(p,B);
+  var am=90*(1-s), arc=Math.sin(am/2*D)*R*Math.SQRT2, al=(90-am)/2, p34=R*Math.tan(al/2*D), be=45*s*D, c=p34*Math.cos(be), d=c*Math.tan(be), b=(p-arc-c-d)/3;
+  return {a:2*b,b:b,c:c,d:d,p:p,arc:arc,R:R}; }
+function sqPath(w,h,r,s){
+  s=s==null?SQ_S:s; var B=Math.min(w,h)/2, k=r.map(function(x){ return sqCorner(x,s,B); });
+  function f(n){ return Math.round(n*100)/100; } function q(t,a){ return t+a.map(f).join(' '); }
+  var tl=k[0],tr=k[1],br=k[2],bl=k[3], o='M'+f(w-(tr?tr.p:0))+' 0', a,b,c,d,R,A;
+  if(tr){ a=tr.a;b=tr.b;c=tr.c;d=tr.d;R=tr.R;A=tr.arc; o+=q('c',[a,0,a+b,0,a+b+c,d])+q('a',[R,R,0,0,1,A,A])+q('c',[d,c,d,b+c,d,a+b+c]); } else o+='L'+w+' 0';
+  o+='L'+f(w)+' '+f(h-(br?br.p:0));
+  if(br){ a=br.a;b=br.b;c=br.c;d=br.d;R=br.R;A=br.arc; o+=q('c',[0,a,0,a+b,-d,a+b+c])+q('a',[R,R,0,0,1,-A,A])+q('c',[-c,d,-(b+c),d,-(a+b+c),d]); } else o+='L'+w+' '+f(h);
+  o+='L'+f(bl?bl.p:0)+' '+f(h);
+  if(bl){ a=bl.a;b=bl.b;c=bl.c;d=bl.d;R=bl.R;A=bl.arc; o+=q('c',[-a,0,-(a+b),0,-(a+b+c),-d])+q('a',[R,R,0,0,1,-A,-A])+q('c',[-d,-c,-d,-(b+c),-d,-(a+b+c)]); } else o+='L0 '+f(h);
+  o+='L0 '+f(tl?tl.p:0);
+  if(tl){ a=tl.a;b=tl.b;c=tl.c;d=tl.d;R=tl.R;A=tl.arc; o+=q('c',[0,-a,0,-(a+b),d,-(a+b+c)])+q('a',[R,R,0,0,1,A,-A])+q('c',[c,-d,b+c,-d,a+b+c,-d]); } else o+='L0 0';
+  return o+'Z'; }
+
+/* строка как в Figma/CSS: top и высота строки макета, базовая линия считается по метрикам шрифта */
+function T(x,s,px,top,lh){ var m=x.measureText(s), a=m.fontBoundingBoxAscent, d=m.fontBoundingBoxDescent; if(a===undefined){ x.textBaseline='middle'; x.fillText(s,px,top+lh/2); return; } x.textBaseline='alphabetic'; x.fillText(s,px,top+Math.floor((lh-a-d)/2+a)); }
+/* подложка карточки: #F4F4F4 40% и внутренняя обводка 1px белым 37% */
+var DARK=false;
+function cardBg(x,w,h,r){ if(DARK){ x.fillStyle='#202020'; x.fill(new Path2D(sqPath(w,h,[r,r,r,r]))); return; } x.fillStyle='rgba(244,244,244,.4)'; x.fill(new Path2D(sqPath(w,h,[r,r,r,r]))); x.save(); x.translate(.5,.5); x.strokeStyle='rgba(255,255,255,.37)'; x.lineWidth=1; x.stroke(new Path2D(sqPath(w-1,h-1,[r-.5,r-.5,r-.5,r-.5]))); x.restore(); }
+/* макет 1937:9804 (1280×832): карточка 513×563, шаг ленты 595, центр по X = 70.83% + 6.83 */
+var CW=513, CH=563.57, STEP=595.57;
+/* сверху вниз: polygate → fastforest → norven; индекс case совпадает с окном кейса */
+var CASES=[
+ {slot:0,  open:0,  img:WORK_CARD_IMAGES.fastforest, title:'fastforest', desc:'The main goal was to bring asset acquisition and asset management together in one system. Investors choose the...', dw:439, kind:'mobile app', year:'2026', meta:'#666666'},
+ {slot:1,  open:2,  img:WORK_CARD_IMAGES.norven, title:'norven', desc:'A finance tracking app that turns daily bookkeeping into a quick conversation with an AI assistant. I built the user flow...', dw:439, kind:'mobile app', year:'2025', meta:'#666666'},
+ {slot:-1, open:1,  img:WORK_CARD_IMAGES.polygate, title:'polygate.ai', desc:'A platform that brings together work with AI agents on the Polymarket prediction market. I designed the user journey, from...', dw:413, kind:'web platform', year:'2026', meta:'#666666'}
+];
+var N=CASES.length, LOOP=N*STEP;
+
+function mk(vs,fs){ function sh(t,s){ var o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o)); return o; }
+  var p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null; }
+function locs(p,n){ var o={}; n.forEach(function(k){ o[k]=gl.getUniformLocation(p,k); }); return o; }
+var VS='#version 300 es\nin vec2 aPos; uniform vec2 uOrigin,uSize,uView; out vec2 vUV;\nvoid main(){ vUV=aPos; vec2 px=uOrigin+aPos*uSize; gl_Position=vec4(px.x/uView.x*2.-1.,1.-px.y/uView.y*2.,0.,1.); }';
+var FS='#version 300 es\nprecision highp float; uniform sampler2D uMap; uniform float uA; in vec2 vUV; out vec4 o;\nvoid main(){ o=texture(uMap,vUV)*uA; }';
+/* ---------- проход 2: Glass у верхнего и нижнего края (формула: дуга окружности + спектр из 16 выборок) ---------- */
+var FS2='#version 300 es\n'+
+'precision highp float;\n'+
+'uniform sampler2D uTex; uniform vec2 uDims; uniform float uDpr,uBand,uStr;\n'+
+'out vec4 o;\n'+
+'vec4 sampleL(vec2 lp){ vec2 uv=lp/uDims; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.); return textureLod(uTex,vec2(uv.x,1.-uv.y),0.); }\n'+
+'float sag(float t){ t=clamp(pow(t,'+SG_CURVE.toFixed(2)+'),0.,1.); return 1.-sqrt(1.-t*t); }\n'+
+'void main(){\n'+
+'  vec2 lp=vec2(gl_FragCoord.x/uDpr, uDims.y-gl_FragCoord.y/uDpr);\n'+
+'  float tt=0., dir=1.;\n'+
+'  if(lp.y<uBand){ tt=(uBand-lp.y)/uBand; dir=1.; } else if(lp.y>uDims.y-uBand){ tt=(lp.y-(uDims.y-uBand))/uBand; dir=-1.; }\n'+
+'  if(tt<=0.){ o=sampleL(lp); return; }\n'+
+'  float dist=sag(tt)*uBand*uStr;\n'+
+'  vec2 base=vec2(lp.x,lp.y+dir*dist);\n'+
+'  vec3 acc=vec3(0.), ws=vec3(0.); float aa=0.;\n'+
+'  for(int i=0;i<16;i++){\n'+
+'    float k=float(i)/15.;\n'+
+'    vec3 w=vec3(smoothstep(.8,.2,k), smoothstep(0.,.5,k)*smoothstep(1.,.5,k), smoothstep(.2,.8,k));\n'+
+'    float sh=(k-.5)*'+SG_CA+'*dist*30.;\n'+
+'    vec4 q=sampleL(vec2(base.x,clamp(base.y+sh,0.,uDims.y-.5)));\n'+
+'    acc+=q.rgb*w; ws+=w; aa+=q.a*(w.r+w.g+w.b)/3.;\n'+
+'  }\n'+
+'  float al=aa/((ws.r+ws.g+ws.b)/3.); o=vec4(min(acc/ws,vec3(al)),al);\n'+
+'}';
+
+var VS2='#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
+
+var prog=gl&&mk(VS,FS), prog2=gl&&mk(VS2,FS2);
+if(!prog||!prog2){ stage.textContent='WebGL2 unavailable'; try{parent.postMessage({type:'cases-ready'},'*');}catch(_){} return; }
+var U=locs(prog,['uOrigin','uSize','uView','uMap','uA']), U2=locs(prog2,['uTex','uDims','uDpr','uBand','uStr']);
+var vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+var vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+var loc=gl.getAttribLocation(prog,'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+var vaoE=gl.createVertexArray(), fboTex=gl.createTexture(), fbo=gl.createFramebuffer();
+function texParams(){ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); }
+
+/* ---------- карточка целиком рисуется в 2D-холст (картинка + тексты), затем идёт текстурой под стекло ---------- */
+var raf=0, fresh=true;
+function kick(){ if(!raf){ fresh=true; raf=requestAnimationFrame(frame); } }
+var W=1,H=1,DPR=1,S=1, readySent=false, dirty=4, loaded=0, total=0;
+var cards=CASES.map(function(c){
+  var r={c:c, cv:document.createElement('canvas'), tex:gl.createTexture(), img:null, stale:true, introAt:0};
+  if(c.img){ total++; var im=new Image(); im.onload=function(){ r.img=im; r.stale=true; loaded++; dirty=4; kick(); }; im.onerror=function(){ loaded++; kick(); }; im.src=c.img; }
+  return r; });
+var fontsOk=false;
+Promise.all([document.fonts.load('600 24px "Manrope"'),document.fonts.load('300 14px "Manrope"')]).catch(function(){}).then(function(){ fontsOk=true; cards.forEach(function(r){ r.stale=true; }); dirty=4; kick(); });
+function wrap(x,text,w){ var out=[], line=''; text.split(' ').forEach(function(word){ var t=line?line+' '+word:word; if(line&&x.measureText(t).width>w){ out.push(line); line=word; } else line=t; }); if(line)out.push(line); return out; }
+function paint(r){
+  var k=S*DPR, c=r.c, w=Math.max(1,Math.round(CW*k)), h=Math.max(1,Math.round(CH*k));
+  if(r.cv.width!==w||r.cv.height!==h){ r.cv.width=w; r.cv.height=h; }
+  var x=r.cv.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); x.setTransform(w/CW,0,0,h/CH,0,0);
+  cardBg(x,CW,CH,56);
+  x.save(); x.translate(17,17); x.clip(new Path2D(sqPath(479,341.57,[48,48,48,48])));
+  x.imageSmoothingQuality='high'; if(r.img)x.drawImage(r.img,0,0,479,341.57); else { x.fillStyle=DARK?'#2f2f2f':'#d9d9d9'; x.fillRect(0,0,479,341.57); }
+  x.restore();
+  function font(weight,size,ls,color){ x.font=weight+' '+size+'px "Manrope",system-ui,sans-serif'; if('letterSpacing' in x)x.letterSpacing=ls+'px'; x.fillStyle=color; }
+  x.textAlign='left';
+  font(600,24,-.48,DARK?'#f2f2f2':'#242424'); T(x,c.title,37,390.58,28);
+  font(300,14,0,DARK?'#989898':'#6a6a6a'); wrap(x,c.desc.toLowerCase(),c.dw).forEach(function(l,i){ T(x,l,37,434.58+i*18,18); });
+  font(600,14,-.14,DARK?'#c6c6c6':'#4e4e4e'); T(x,c.kind,37,508.58,18); T(x,c.year,476-x.measureText(c.year).width,508.58,18);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,r.tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,r.cv); texParams(); r.stale=false;
+}
+function layout(){
+  W=Math.max(stage.clientWidth,1); H=Math.max(stage.clientHeight,1); DPR=Math.min(window.devicePixelRatio||1,2);
+  S=Math.min(W/1280,H/832);
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,fboTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,cv.width,cv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null); texParams();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fboTex,0); gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  cards.forEach(function(r){ r.stale=true; }); dirty=4; kick();
+}
+window.addEventListener('resize',layout); layout();
+
+/* ---------- свободный скролл по кругу, без доводки ---------- */
+var pos=0, tgt=0, vel=0, started=false, visible=true, modalOn=false, last=performance.now();
+function cardCX(){ return W*.7083+6.83*S; }
+function cardY(r){ /* центр карточки по Y, пиксели макета относительно центра экрана */
+  var d=r.c.slot*STEP-pos; d=((d%LOOP)+LOOP)%LOOP; if(d>LOOP-STEP*1.5)d-=LOOP; return d; }
+function copies(r){ var d=cardY(r), out=[], half=H/S/2+CH/2+200; for(var y=d-LOOP*2;y<=d+LOOP*2;y+=LOOP)if(Math.abs(y)<half)out.push(y); return out; }
+function rect(y){ var w=CW*S, h=CH*S; return {x:cardCX()-w/2, y:H/2+(y+.36)*S-h/2, w:w, h:h}; }
+function hit(px,py){ for(var i=0;i<N;i++){ var ys=copies(cards[i]); for(var j=0;j<ys.length;j++){ var g=rect(ys[j]); if(px>=g.x&&px<=g.x+g.w&&py>=g.y&&py<=g.y+g.h)return cards[i]; } } return null; }
+function wheel(d){ if(!started||modalOn)return; vel=0; tgt+=d/S; kick(); }
+stage.addEventListener('wheel',function(e){ e.preventDefault(); var d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX; if(e.deltaMode===1)d*=16; else if(e.deltaMode===2)d*=H; wheel(d); },{passive:false});
+function key(k){ if(k==='ArrowDown')wheel(120); else if(k==='ArrowUp')wheel(-120); else if(k==='PageDown')wheel(STEP*S); else if(k==='PageUp')wheel(-STEP*S); }
+window.addEventListener('keydown',function(e){ key(e.key); });
+var drag=false, moved=0, sx=0, sy=0, ly=0, lt=0;
+stage.addEventListener('pointerdown',function(e){ if(!started||e.button!==0)return; drag=true; moved=0; sx=e.clientX; sy=ly=e.clientY; lt=performance.now(); vel=0; tgt=pos; try{stage.setPointerCapture(e.pointerId);}catch(_){} kick(); });
+stage.addEventListener('pointermove',function(e){
+  if(drag){ var n=performance.now(), dy=(e.clientY-ly)/S, dt=Math.max(n-lt,1); ly=e.clientY; lt=n; moved=Math.max(moved,Math.abs(e.clientX-sx),Math.abs(e.clientY-sy)); if(moved>6){ tgt-=dy; pos=tgt; vel+=(-dy/dt*1000-vel)*.5; dirty=2; } kick(); }
+  hover(e); });
+function up(e){ if(!drag)return; drag=false; kick(); if(performance.now()-lt>90)vel=0;
+  if(moved<=6&&e.type==='pointerup'){ vel=0; var r=hit(e.clientX,e.clientY); if(r&&r.c.open!==null&&!modalOn){ try{parent.postMessage({type:'open-case',index:r.c.open},'*');}catch(_){} } } }
+stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
+var vw=document.getElementById('vw'), mx=-1, my=-1;
+function vwHide(){ vw.classList.remove('on'); stage.classList.remove('vw'); }
+function vwUpdate(){ var r=mx<0||modalOn||!started?null:hit(mx,my); if(r&&r.c.open!==null){ vw.style.transform='translate('+(mx+4)+'px,'+(my-10)+'px)'; vw.classList.add('on'); stage.classList.add('vw'); } else vwHide(); }
+function hover(e){ if(e.pointerType==='touch')return; mx=e.clientX; my=e.clientY; vwUpdate(); }
+stage.addEventListener('pointerleave',function(){ mx=-1; vwHide(); });
+
+/* ---------- появление: карточки поднимаются снизу по очереди, вместе с подписями ---------- */
+function ez(t){ var lo=0,hi=1,u=t,i; for(i=0;i<20;i++){ u=(lo+hi)/2; var x=3*(1-u)*(1-u)*u*.16+3*(1-u)*u*u*.24+u*u*u; if(x<t)lo=u; else hi=u; } return 3*(1-u)*(1-u)*u*.8+3*(1-u)*u*u+u*u*u; }
+function startIntro(){ if(started)return; started=true; var now=performance.now();
+  cards.slice().sort(function(a,b){ return a.c.slot-b.c.slot; }).forEach(function(r,i){ r.introAt=now+i*160; });
+  dirty=4; kick(); }
+window.addEventListener('message',function(e){ var d=e.data; if(!d||e.source!==parent)return;
+  if(d.type==='theme'&&DARK!==!!d.dark){ DARK=!!d.dark; cards.forEach(function(r){ r.stale=true; }); dirty=4; }
+  if(d.type==='intro-start')startIntro();
+  if(d.type==='carousel-visible'){ visible=!!d.v; if(visible){ /* пока страница была скрыта, размер мог быть нулевым (открыли сразу #about) */ if(Math.max(stage.clientWidth,1)!==W||Math.max(stage.clientHeight,1)!==H)layout(); dirty=4; last=performance.now(); } }
+  if(d.type==='wheel')wheel(d.d);
+  if(d.type==='key')key(d.k);
+  if(d.type==='modal'){ modalOn=!!d.v; if(modalOn){ vel=0; tgt=pos; vwHide(); } }
+  kick(); });
+document.addEventListener('visibilitychange',kick);
+
+function render(now){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(prog); gl.bindVertexArray(vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform2f(U.uView,W,H); gl.uniform1i(U.uMap,0); gl.activeTexture(gl.TEXTURE0);
+  cards.forEach(function(r){
+    var t=reduce?1:(started?Math.max(0,Math.min(1,(now-r.introAt)/1050)):0); if(t<=0)return;
+    var e=ez(t), ys=copies(r); if(!ys.length)return;
+    if(r.stale)paint(r);
+    gl.bindTexture(gl.TEXTURE_2D,r.tex); gl.uniform1f(U.uA,e);
+    ys.forEach(function(y){ var g=rect(y); gl.uniform2f(U.uOrigin,g.x,g.y+(1-e)*72*S); gl.uniform2f(U.uSize,g.w,g.h); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); });
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,cv.width,cv.height); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(prog2); gl.bindVertexArray(vaoE);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,fboTex); gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(U2.uTex,1); gl.uniform2f(U2.uDims,W,H); gl.uniform1f(U2.uDpr,DPR); gl.uniform1f(U2.uBand,Math.round(H*SG_BAND)); gl.uniform1f(U2.uStr,SG_STR);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+function frame(now){
+  raf=0;
+  var dt=fresh?1/60:Math.max(0,Math.min(now-last,50))/1000; fresh=false; last=now;
+  if(!readySent&&loaded>=total&&fontsOk){ readySent=true; try{parent.postMessage({type:'cases-ready'},'*');}catch(_){} if(window.parent===window)setTimeout(startIntro,300); }
+  if(!visible||document.hidden)return;
+  if(!drag&&Math.abs(vel)>5){ tgt+=vel*dt; vel*=Math.exp(-dt*4); }
+  var moving=Math.abs(tgt-pos)>.05;
+  if(moving){ pos+=(tgt-pos)*(reduce?1:1-Math.exp(-dt*11)); } else pos=tgt;
+  var anim=false;
+  if(started&&!reduce)cards.forEach(function(r){ if(now-r.introAt<1100)anim=true; });
+  if(!moving&&!anim&&!drag&&dirty<=0)return;
+  if(dirty>0)dirty--;
+  render(now); if(moving)vwUpdate();
+  if(moving||anim||drag||dirty>0||Math.abs(vel)>5)kick2();
+}
+function kick2(){ if(!raf)raf=requestAnimationFrame(frame); }
+if(window.parent!==window){ try{ parent.postMessage({type:'theme?'},'*'); }catch(_){} }
+kick();
+window.__cp={get running(){return !!raf;},get pos(){return pos;},get tgt(){return tgt;},start:startIntro,hit:function(x,y){ var r=hit(x,y); return r&&r.c.title; }};
+})();
+</script></body></html>

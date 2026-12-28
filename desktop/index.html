@@ -3,9 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../route.js?v=20261225b"></script>
-<title>Dmitriy Umanchuk — Product Designer </title>
-<link rel="stylesheet" href="css/style.css?v=20261225b">
+<script src="../shared/js/route.js?v=20261229a"></script>
+<title>Work — Dmitriy Umanchuk</title>
+<meta name="description" content="Giving ideas a form people can interact with">
+<link rel="icon" type="image/png" href="../shared/img/meta/favicon.png">
+<link rel="apple-touch-icon" href="../shared/img/meta/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dmitriyumanchukart-stack.github.io/portfolio/">
+<meta property="og:title" content="Dmitriy Umanchuk — Product Designer">
+<meta property="og:description" content="Giving ideas a form people can interact with">
+<meta property="og:image" content="https://dmitriyumanchukart-stack.github.io/portfolio/shared/img/meta/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dmitriyumanchukart-stack.github.io/portfolio/shared/img/meta/share.png">
+<script>(function(){var d=document.documentElement;try{if(localStorage.getItem('theme')==='dark')d.setAttribute('data-theme','dark');}catch(e){}
+  /* колонки-iframe спрашивают тему при загрузке */
+  addEventListener('message',function(e){ if(e.data&&e.data.type==='theme?'&&e.source)e.source.postMessage({type:'theme',dark:d.getAttribute('data-theme')==='dark'},'*'); });})();</script>
+<link rel="stylesheet" href="css/style.css?v=20261229a">
+<link rel="preload" as="image" href="assets/img/backgrounds/home-light.webp">
 <style>
 /* макет 2055 / About 3: фон #E4E4E5, панели #FFFCFA, 24 + corner smoothing 60% (clip-path из main.js) */
 :root{--page:#E4E4E5;--paper:#FFFCFA}
@@ -14,7 +30,6 @@
 html,body{overflow-x:auto;overflow-y:hidden}
 body{min-width:901px}
 .app{position:absolute;inset:auto;left:0;top:0;width:max(100vw,901px);height:100vh;height:100dvh}
-.modal{min-width:901px}
 .left,.right{border-radius:0}
 .right{background:var(--page);color:var(--ink);--nl:#110C0A;--nr:#110C0A}
 .app[data-page="home"] .right{background:transparent}
@@ -25,21 +40,10 @@ body{min-width:901px}
 .nav{gap:24px}
 .nav .tick-link,.touch.tick-link{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:18px;letter-spacing:-.04em;text-transform:uppercase}
 .touch.tick-link{letter-spacing:-.04em}
-.player__title,.player__artist{font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.02em}
 /* страницы кейсов */
 .cscroll{position:absolute;inset:0;overflow:hidden}
-.cscroll__inner{position:absolute;left:0;right:0;top:0;padding-bottom:8px;will-change:transform}
 .cb{display:block;position:relative;overflow:hidden;background:#EAEAEA;margin-bottom:10px;width:100%}
 .cb img{display:block;width:100%;height:100%;object-fit:cover}
-.cb--end{margin-bottom:20px}
-.ctxt{display:block;width:578px;padding:0 32px;margin:0 0 20px;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;line-height:18px;letter-spacing:-.02em;color:#98918e}
-.cl__title{position:absolute;left:32px;top:32px;width:458px;font-weight:500;font-size:48px;line-height:52px;letter-spacing:-.04em;color:#1a0902;white-space:nowrap}
-.cl__rows{position:absolute;left:32px;right:32px;top:164px;font-size:14px;line-height:18px}
-.cl__row{display:grid;grid-template-columns:180px 1fr}
-.cl__row+.cl__row{margin-top:28px}
-.cl__k{color:#98918e;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:16px;letter-spacing:-.02em;text-transform:uppercase}
-.cl__v{color:#110c0a;letter-spacing:-.01em;padding-bottom:27px;border-bottom:1px solid #dbd0cc}
-.cl__row:last-child .cl__v{border-bottom-color:#f8f0ee}
 .cb{cursor:pointer}
 .cx{position:absolute;right:16px;bottom:16px;width:38px;height:38px;background:#fff;display:flex;align-items:center;justify-content:center;z-index:6;cursor:pointer}
 .cx svg{display:block}
@@ -70,12 +74,6 @@ body{min-width:901px}
 #loader .ld__bar b{display:block;height:100%;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left}
 
 /* ===== fig7: свечение главной, SOUND ON, About по макету 3, модалка кейса ===== */
-.glow{position:fixed;right:0;top:0;height:100vh;width:auto;aspect-ratio:1187/832;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:0;display:block;user-select:none}
-.app[data-page="home"] .glow{opacity:1}
-.glow--l{right:auto;left:0;aspect-ratio:1280/1032}
-.app[data-page="home"] .glow--l{opacity:0}
-.app[data-page="about"] .glow--l{opacity:1}
-.app[data-page="about"] .glow:not(.glow--l){opacity:0}
 .app[data-page="about"] .left{background:transparent}
 .lfoot{left:32px;right:32px;bottom:32px;height:36px}
 .snd{position:absolute;left:0;top:9px;height:18px;display:flex;align-items:center;gap:24px;cursor:pointer;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#110c0a;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -86,18 +84,6 @@ body{min-width:901px}
 .ptoggle{width:70px;height:36px;padding:1.6px;gap:3.2px;background:#F1EDEC;top:0}
 .ptoggle__ind{top:1.6px;height:32px}
 .ptoggle__btn{width:32px;height:32px;font-size:11px;line-height:14px;letter-spacing:-.04em}
-.pixel{background:none}
-.pixel__cap{width:196px;margin-left:-98px;letter-spacing:-.04em}
-.lbl{letter-spacing:-.04em}
-.about__inner{padding:98px 0 32px}
-.about__hero{display:block;margin-bottom:100px}
-.about__title{width:331px;font-size:40px;line-height:44px;letter-spacing:-.03em}
-.sec{padding-bottom:0;margin-bottom:56px}
-.sec::after{display:none}
-.sec--last{margin-bottom:0}
-.val{max-width:384px}
-.val .dim{color:#877e7b}
-.val .info-p{max-width:378px}
 /* аватар: карточка 132×132, белая рамка 2px, тень снаружи и inner shadow (макет About 4); клик — «резина» + смена картинки */
 .avatar{position:relative;box-sizing:border-box;width:132px;height:132px;margin-top:40px;border:2px solid #fff;border-radius:24px;overflow:hidden;background:#f0f0f0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;will-change:transform;
   box-shadow:32px 77px 23px 0 #40404000,20px 49px 21px 0 #40404003,12px 28px 18px 0 #4040400d,5px 12px 13px 0 #40404017,1px 3px 7px 0 #4040401a}
@@ -109,18 +95,18 @@ body{min-width:901px}
 .modal{position:fixed;inset:0;z-index:60;opacity:0;visibility:hidden;transition:opacity .32s ease,visibility 0s linear .32s}
 .modal.on{opacity:1;visibility:visible;transition:opacity .32s ease}
 .modal__bg{position:absolute;inset:0;background:rgba(26,26,26,.56);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.modal__panel{position:absolute;inset:50px;background:#FFFCFA;overflow:hidden;transform:scale(.975);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.modal__panel{position:absolute;inset:50px;background:#fff;overflow:hidden;transform:scale(.975);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .modal.on .modal__panel{transform:none}
-.modal__x{position:absolute;left:32px;top:32px;width:28px;height:28px;background:#F1EDEC;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
+.modal__x{position:absolute;left:32px;top:32px;width:28px;height:28px;background:#F0F0F0;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
 .modal__x:focus-visible{outline:2px solid #110c0a;outline-offset:2px}
 .modal__x svg{display:block}
 .modal__l{position:absolute;left:32px;top:0;bottom:0;width:412px}
-.modal__t{position:absolute;left:0;top:104px;width:412px;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;font-size:40px;line-height:44px;letter-spacing:-.03em;color:#110c0a;white-space:nowrap}
-.modal__d{position:absolute;left:0;top:164px;width:356px;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;line-height:18px;letter-spacing:-.01em;color:#877e7b}
+.modal__t{position:absolute;left:0;top:104px;width:412px;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;font-size:36px;line-height:44px;letter-spacing:-.02em;text-transform:lowercase;color:#242424;white-space:nowrap}
+.modal__d{position:absolute;left:0;top:164px;width:356px;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;line-height:18px;letter-spacing:-.01em;text-transform:lowercase;color:#6a6a6a}
 .modal__rows{position:absolute;left:0;bottom:32px;width:412px;display:flex;flex-direction:column;gap:14px}
 .modal__row{display:grid;grid-template-columns:118px 1fr;align-items:start}
-.modal__k{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#98918e}
-.modal__v{font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;font-size:14px;line-height:18px;letter-spacing:-.01em;color:#110c0a}
+.modal__k{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:16px;letter-spacing:-.02em;text-transform:uppercase;color:#989898}
+.modal__v{font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;font-size:14px;line-height:18px;letter-spacing:-.01em;text-transform:lowercase;color:#4e4e4e}
 .modal__r{position:absolute;right:32px;top:0;bottom:0;width:625px;overflow:hidden}
 .modal__rin{position:absolute;left:0;right:0;top:0;padding:32px 0;display:flex;flex-direction:column;gap:46px;will-change:transform}
 .pg-a{display:flex;flex-direction:column;gap:32px}
@@ -130,7 +116,7 @@ body{min-width:901px}
 .pgb--500{width:500px;margin:0 auto}
 /* галереи кейсов: блок .cg на кейс, показывается только активный; видео — как картинки */
 .cg{display:none;flex-direction:column;gap:46px}
-.modal[data-case="0"] .cg[data-g="0"],.modal[data-case="1"] .cg[data-g="1"]{display:flex}
+.modal[data-case="0"] .cg[data-g="0"],.modal[data-case="1"] .cg[data-g="1"],.modal[data-case="2"] .cg[data-g="2"]{display:flex}
 .pgb video{display:block;width:100%;height:100%;object-fit:cover;background:#E9E4E2}
 .pgt{width:308.2px;height:360.2px}
 
@@ -138,38 +124,34 @@ body{min-width:901px}
 .modal{opacity:1;visibility:hidden;transition:none}
 .modal.on,.modal.closing{visibility:visible;transition:none}
 .modal.on{cursor:pointer}
+.modal__pp{display:block}
+.modal__pp+.modal__pp{margin-top:18px}
 .modal__panel{transform:none;transition:none;will-change:transform,filter,opacity}
 .modal__in{position:absolute;inset:0}
 .modal__sw{display:flex;flex-direction:column;gap:46px}
 .modal__fx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
 .modal__r.fx .modal__fx{display:block}
 .modal__x{background:none;left:22px;top:22px;width:48px;height:48px}
-.modal__xi{position:absolute;inset:10px;background:#F1EDEC;display:flex;align-items:center;justify-content:center;will-change:transform}
+.modal__xi{position:absolute;inset:10px;background:#F0F0F0;display:flex;align-items:center;justify-content:center;will-change:transform}
 .mcur{position:fixed;left:0;top:0;pointer-events:none;z-index:70;will-change:transform;visibility:hidden;transition:visibility 0s linear .22s}
 .mcur.on{visibility:visible;transition:none}
-.mcur .c{display:flex;gap:2px;height:20px;transform-origin:0 0;transform:scale(.6);transition:transform .22s ease-in;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#dbd0cc}
+.mcur .c{display:flex;gap:2px;height:20px;transform-origin:0 0;transform:scale(.6);transition:transform .22s ease-in;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:400;font-size:12px;line-height:16px;letter-spacing:-.04em;text-transform:uppercase;color:#fff}
 .mcur.on .c{transform:none;transition:transform .42s cubic-bezier(.16,1,.3,1)}
 .mcur.mflip .c{transform-origin:100% 0}
-.mcur i{width:20px;height:20px;background:#0f0b12;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.mcur i{width:20px;height:20px;background:#92f25b;border-radius:4px;display:flex;align-items:center;justify-content:center}
 .mcur i svg{display:block;transform:scale(0);transition:transform .15s ease-in}
 .mcur.on i svg{transform:none;transition:transform .4s cubic-bezier(.34,1.56,.64,1) .12s}
-.mcur b{font-weight:400;padding:2px 4px;background:#0f0b12;border-radius:4px;white-space:nowrap;clip-path:inset(0 100% 0 0 round 4px);transition:clip-path .22s ease-in}
+.mcur b{font-weight:400;padding:2px 4px;background:#0c0b0d;border-radius:4px;white-space:nowrap;clip-path:inset(0 100% 0 0 round 4px);transition:clip-path .22s ease-in}
 .mcur.mflip b{clip-path:inset(0 0 0 100% round 4px)}
 .mcur.on b{clip-path:inset(0 round 4px);transition:clip-path .42s cubic-bezier(.16,1,.3,1)}
 .mcur.nt,.mcur.nt .c,.mcur.nt i svg,.mcur.nt b{transition:none!important}
 @media (prefers-reduced-motion:reduce){.mcur .c,.mcur i svg,.mcur b{transition:none!important}}
 
-/* fig9: адаптив десктопа до 901px */
+/* окно кейса: колонки подстраиваются под ширину, картинки растут после 1440px */
 .left{container-type:inline-size}
 .left__title{left:50%;margin-left:0;transform:translateX(-50%);width:min(440px,calc(100cqw - 64px));font-size:min(40px,calc((100cqw - 64px)*.1053));line-height:1.1}
-.about{container-type:inline-size}
-.about__inner{--wi:calc(100cqw - 64px);--L:clamp(106px,calc(var(--wi) - 312px),286px);--V:min(384px,calc(var(--wi) - var(--L)))}
-.row{grid-template-columns:var(--L) minmax(0,1fr)}
-.val{max-width:var(--V)}
-.val--cols{gap:clamp(12px,calc(var(--V) - 248px),81px)}
-.val--cols>div:last-child{flex:none;white-space:nowrap}
 .modal__panel{container-type:inline-size}
-.modal__in{--lw:clamp(276px,calc(100cqw - 721px),412px);--rw:min(625px,calc(100cqw - 96px - var(--lw)))}
+.modal__in{--lw:clamp(276px,calc(100cqw - 721px),412px);--rw:min(max(625px,calc(100cqw*.4664)),calc(100cqw - 96px - var(--lw)))}
 .modal__l{width:var(--lw)}
 .modal__d{width:var(--lw);white-space:pre-line}
 /* текст кейса явно видим, пока модалка открыта (лечит редкий «залипший» visibility:hidden у заголовка, унаследованный от закрытой модалки) */
@@ -185,12 +167,101 @@ body{min-width:901px}
 .pgb--h2{height:calc(var(--rw)*.7424)}
 .pgt{width:calc(var(--rw)*.49312);height:calc(var(--rw)*.57632)}
 
-/* fig10: домик пропорционально, фото растут после 1440px */
-.pixel{--sw:min(506px,calc(100cqw - 16px));height:calc(var(--sw)*1.0356)}
-.pixel__scene{width:var(--sw);height:calc(var(--sw)*.6976);top:calc(var(--sw)*.0949)}
-.pixel__cap{top:calc(var(--sw)*.8814)}
-.modal__in{--rw:min(max(625px,calc(100cqw*.4664)),calc(100cqw - 96px - var(--lw)))}
+/* окно кейса целиком растягивается пропорционально, как остальная страница (--s); внутри всегда не меньше 1280×832 */
+.modal{right:auto;bottom:auto;width:calc(100% / var(--s));height:calc(100% / var(--s));transform:scale(var(--s));transform-origin:0 0}
+#modal-r{touch-action:none}
+
+/* ===== новая главная — макет 1937:9804 (1280×832), всё масштабируется через --s ===== */
+.app{display:block;padding:0;background:var(--page) url(assets/img/backgrounds/home-light.webp) center/cover no-repeat}
+.app .left,.app .right{position:absolute;inset:0;background:transparent;clip-path:none!important}
+.app[data-page="home"] .right{overflow:hidden}
+.app .right{z-index:1;color:#242424}
+.app .left{z-index:2;pointer-events:none}
+.app .left .layer{pointer-events:none}
+.app[data-page="home"] .carousel{top:0;height:100%}
+.app .left__title{left:calc(40px*var(--s));top:calc(50% + 86px*var(--s));width:449px;margin:0;text-align:left;font-weight:800;font-size:44px;line-height:48px;letter-spacing:-.03em;text-transform:lowercase;color:#242424;transform:scale(var(--s));transform-origin:0 0}
+.app .left__desc{left:calc(40px*var(--s));top:calc(50% - 9px*var(--s));width:115px;margin:0;text-align:left;color:#6a6a6a;transform:scale(var(--s));transform-origin:0 0}
+.app .lfoot{left:calc(40px*var(--s));right:auto;bottom:calc(40px*var(--s));width:272px;height:36px;pointer-events:auto;transform:scale(var(--s));transform-origin:0 100%}
+.app .lfoot .lsun{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:#dadada;color:#242424}
+.app .lfoot .ptoggle{left:52px;right:auto;top:0;background:#dadada}
+.app .lfoot .ptoggle__ind{background:#242424}
+.app .lfoot .snd{left:177px;right:auto;color:#242424}
+.app .lfoot .snd__w i{background:#242424}
+.app .right .nav{left:0;top:0;gap:24px;transform:translate(calc(431px*var(--s)),calc(46px*var(--s))) scale(var(--s));transform-origin:0 0}
+.app .right .nav .tick-link{line-height:16px;color:#989898}
+.app .right .nav .tick-link:hover,.app .right .nav .tick-link.is-active{color:#242424}
+.app .nav .tick-mask,.app .nav .tick-roll>span{height:16px;line-height:16px}
+.app .right .touch.tick-link{left:0;top:0;right:auto;height:28px;align-items:center;gap:8px;padding:6px 6px 6px 13px;border-radius:73px;background:#242424;color:#fff;transform:translate(calc(40px*var(--s)),calc(40px*var(--s))) scale(var(--s));transform-origin:0 0}
+.app .right .touch.tick-link::after{display:none}
+.app .touch .tick-mask,.app .touch .tick-roll>span{height:16px;line-height:16px}
+.touch__ic{display:flex;width:16px;height:16px;border-radius:81px;background:#92f25b;align-items:center;justify-content:center;flex:none}
+.hline{position:absolute;left:calc(40px*var(--s));top:calc(92px*var(--s) - 1px);width:calc(478px*var(--s));height:1px;background:rgba(0,0,0,.2);z-index:5}
+/* ===== About — макет 1957:10256 ===== */
+.app .right .nav,.app .right .touch.tick-link,.hline{z-index:5}
+.app .abx{position:absolute;left:calc(40px*var(--s));top:calc(50% - 264px*var(--s));width:449px;transform:scale(var(--s));transform-origin:0 0}
+.app .abx .about__title{width:449px;margin:0;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;font-size:44px;line-height:48px;letter-spacing:-.03em;text-transform:lowercase;color:#242424}
+.app .abx .avatar{margin-top:85px;border-radius:50%;pointer-events:auto;isolation:isolate;box-shadow:21px 24px 13px 0 #b8b8b803,12px 14px 11px 0 #b8b8b80d,5px 6px 8px 0 #b8b8b817,1px 2px 4px 0 #b8b8b81a}
+.app .abx .avatar::after{display:none}
+.app .abx .info-p{width:378px;margin:36px 0 0;font-family:"Manrope","Plus Jakarta Sans",system-ui,sans-serif;font-weight:300;font-size:14px;line-height:18px;letter-spacing:0;text-transform:lowercase;color:#6a6a6a}
+.avatar__glint{position:absolute;inset:-50%;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.18) 45%,rgba(255,255,255,.6) 50%,rgba(255,255,255,.18) 55%,transparent 60%)}
+.app[data-page] .right{background:transparent}
+/* кнопка Get in touch: на Work кружок зелёный с тёмной стрелкой (1937:9804), на About — серый с белой (1970:6950) */
+.touch__ic svg{stroke:#242424}
+.app .lfoot .ptoggle__btn{color:#989898}
+.app .lfoot .ptoggle__btn.is-active{color:#fff}
+
+/* ===== тёмная тема — макеты 1982:18122 (Work), 1982:18391 (About), 1982:18520 (кейс) ===== */
+:root[data-theme="dark"]{--page:#1b1b1b;color-scheme:normal}
+:root[data-theme="dark"] .app{background:#1b1b1b}
+#bgdark{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none;z-index:0}
+:root[data-theme="dark"] #bgdark{display:block}
+:root[data-theme="dark"] .app .right{color:#f2f2f2}
+:root[data-theme="dark"] .app .left__title,:root[data-theme="dark"] .app .abx .about__title{color:#f2f2f2}
+:root[data-theme="dark"] .app .abx .info-p{color:#989898}
+:root[data-theme="dark"] .app .abx .avatar{box-shadow:none}
+:root[data-theme="dark"] .app .right .nav .tick-link{color:#989898}
+:root[data-theme="dark"] .app .right .nav .tick-link:hover,:root[data-theme="dark"] .app .right .nav .tick-link.is-active{color:#f2f2f2}
+:root[data-theme="dark"] .app .right .touch.tick-link{background:rgba(106,106,106,.12);color:#fff}
+:root[data-theme="dark"] .hline{background:rgba(106,106,106,.2)}
+:root[data-theme="dark"] .app .lfoot .lsun,:root[data-theme="dark"] .app .lfoot .ptoggle{background:rgba(106,106,106,.12)}
+:root[data-theme="dark"] .app .lfoot .ptoggle__ind{background:#f2f2f2}
+:root[data-theme="dark"] .app .lfoot .ptoggle__btn{color:#989898}
+:root[data-theme="dark"] .app .lfoot .ptoggle__btn.is-active{color:#242424}
+:root[data-theme="dark"] .app .lfoot .snd{color:#f2f2f2}
+:root[data-theme="dark"] .app .lfoot .snd__w i{background:#f2f2f2}
+:root[data-theme="dark"] #loader{--ink:#f2f2f2}
+:root[data-theme="dark"] #loader .ld__bar{background:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .modal__panel{background:#1b1b1b}
+:root[data-theme="dark"] .modal__t{color:#f2f2f2}
+:root[data-theme="dark"] .modal__d{color:#989898}
+:root[data-theme="dark"] .modal__k{color:#6a6a6a}
+:root[data-theme="dark"] .modal__v{color:#c6c6c6}
+:root[data-theme="dark"] .modal__xi{background:#202020}
+:root[data-theme="dark"] .modal__xi svg path{stroke:#f2f2f2}
+:root[data-theme="dark"] .pgb video{background:#202020}
+:root[data-theme="dark"] .app .snd:focus-visible,:root[data-theme="dark"] .app .avatar:focus-visible,:root[data-theme="dark"] .modal__x:focus-visible{outline-color:#f2f2f2}
+
+/* кнопка темы: солнце превращается в месяц */
+.app .lfoot .lsun{cursor:pointer;transition:transform .12s ease-out;-webkit-tap-highlight-color:transparent}
+.app .lfoot .lsun:active{transform:scale(.92)}
+.app .lfoot .lsun:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.lsun svg{position:absolute;left:10px;top:10px;transition:transform .7s cubic-bezier(.34,1.4,.5,1),opacity .35s ease}
+.lsun .i-m{opacity:0;transform:rotate(-90deg) scale(.3)}
+:root[data-theme="dark"] .lsun .i-s{opacity:0;transform:rotate(120deg) scale(.3)}
+:root[data-theme="dark"] .lsun .i-m{opacity:1;transform:none}
+
+/* переход: из-под кнопки растекается новая тема неровным пятном; контур считает main.js, по краю тонкий блик */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2;clip-path:circle(18px at var(--tx) var(--ty))}
+#themering{position:fixed;inset:0;pointer-events:none;visibility:hidden}
+:root.theming #themering{visibility:visible;view-transition-name:themering}
+::view-transition-image-pair(themering){display:none}
+::view-transition-group(themering){z-index:3;animation:none;background:rgba(255,255,255,.55);clip-path:circle(0)}
+/* запасной вариант без View Transitions: плавная смена цветов */
+:root.theme-fade body *{transition:background-color .6s ease,color .6s ease!important}
 </style>
+<script>(function(){function f(){document.documentElement.style.setProperty('--s',Math.min(Math.max(innerWidth,901)/1280,innerHeight/832));}addEventListener('resize',f);f();})();</script>
 </head>
 <body>
 <div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ld__row"><span>Loading</span><span id="ld-n">0%</span></div><i class="ld__bar"><b id="ld-b"></b></i></div></div>
@@ -202,8 +273,7 @@ body{min-width:901px}
 </svg>
 
 <main class="app" id="app" data-page="home">
-  <img class="glow" src="assets/img/backgrounds/home.webp" alt="" aria-hidden="true" draggable="false">
-  <img class="glow glow--l" src="assets/img/backgrounds/about.webp" alt="" aria-hidden="true" draggable="false">
+  <canvas id="bgdark" aria-hidden="true"></canvas>
 
   <!-- ЛЕВАЯ ПАНЕЛЬ -->
   <section class="left" id="left">
@@ -214,16 +284,17 @@ body{min-width:901px}
       <p class="left__desc">Giving ideas a form people can interact with</p>
     </div>
 
-    <!-- About: 3D-комната -->
+    <!-- About: заголовок, фото, о себе (макет 1957:10256) -->
     <div class="layer" data-layer="about" hidden>
-      <div class="pixel">
-        <iframe class="pixel__scene" id="pixel-scene" title="Interactive 3D pixel room" scrolling="no"></iframe>
-        <p class="pixel__cap">You can play around with this</p>
+      <div class="abx">
+        <h2 class="about__title">Come on in,<br>get to know me</h2>
+        <div class="avatar" id="avatar" role="button" tabindex="0" aria-label="Change photo"><img class="on" src="assets/img/about/photo-01.webp" alt="Dmitry" draggable="false"><img src="../shared/img/about/photo-02.webp" alt="" draggable="false"><img src="../shared/img/about/photo-03.webp" alt="" draggable="false"><img src="../shared/img/about/photo-04.webp" alt="" draggable="false"><img src="../shared/img/about/photo-05.webp" alt="" draggable="false"><img src="../shared/img/about/photo-06.webp" alt="" draggable="false"><span class="avatar__glint" aria-hidden="true"></span></div>
+        <p class="info-p">Hi, I’m Dmitry, a product designer.<br><br>I find the points where users and products connect, bringing together technology, structure and concept.<br><br>I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn’t work, I experiment.</p>
       </div>
     </div>
 
-
     <div class="lfoot">
+      <button class="lsun" id="lsun" type="button" aria-label="Dark theme" aria-pressed="false"><svg class="i-s" width="16" height="16" viewBox="0 0 10 10" fill="none" stroke="#242424" stroke-width=".8333" stroke-linecap="round"><path d="M5.0026 1.2526V.8359M5.0026 9.1693V8.7526M8.7526 5.0026H9.1693M.8359 5.0026H1.2526M7.7109 2.2943L8.3359 1.6693M1.6693 8.3359L2.2943 7.7109M1.6693 1.6693L2.2943 2.2943M7.7109 7.7109L8.3359 8.3359"/><circle cx="5.0026" cy="5.0026" r="1.6667"/></svg><svg class="i-m" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#F2F2F2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8C14 9.18669 13.6481 10.3467 12.9888 11.3334C12.3295 12.3201 11.3925 13.0892 10.2961 13.5433C9.19975 13.9974 7.99335 14.1162 6.82946 13.8847C5.66558 13.6532 4.59648 13.0818 3.75736 12.2426C2.91825 11.4035 2.3468 10.3344 2.11529 9.17054C1.88378 8.00666 2.0026 6.80026 2.45673 5.7039C2.91085 4.60754 3.67989 3.67047 4.66658 3.01118C5.65328 2.35189 6.81331 2 8 2C7.53133 2.37507 7.14703 2.84478 6.8722 3.37845C6.59737 3.91212 6.43819 4.49775 6.40505 5.09712C6.3719 5.69648 6.46554 6.29609 6.67986 6.85681C6.89417 7.41753 7.22434 7.92674 7.6488 8.35121C8.07326 8.77567 8.58247 9.10583 9.14319 9.32015C9.70391 9.53446 10.3035 9.6281 10.9029 9.59496C11.5023 9.56181 12.0879 9.40263 12.6216 9.1278C13.1552 8.85297 13.6249 8.46867 14 8Z"/></svg></button>
       <button class="snd" id="snd" type="button" data-s="off" aria-pressed="false" aria-label="Background music"><span class="snd__t">Sound off</span><span class="snd__w" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
       <div class="ptoggle" id="ptoggle" role="group" aria-label="Language"><span class="ptoggle__ind" aria-hidden="true"></span><button class="ptoggle__btn is-active" type="button" data-mode="en" aria-pressed="true">EN</button><button class="ptoggle__btn" type="button" data-mode="ru" aria-pressed="false">RU</button></div>
     </div>
@@ -234,87 +305,34 @@ body{min-width:901px}
 
     <!-- главная -->
     <div class="layer is-on" data-layer="home">
-      <iframe class="carousel" id="carousel" src="components/cases-carousel.html?v=20261225b" title="Selected work carousel" scrolling="no"></iframe>
+      <iframe class="carousel" id="carousel" src="components/work-cards.html?v=20261229a" title="Selected work carousel" scrolling="no"></iframe>
 
+    </div>
+
+    <!-- About: карточки -->
+    <div class="layer" data-layer="about" hidden>
+      <iframe class="carousel" id="about-column" src="components/about-cards.html?v=20261229a" title="Experience, capabilities and social links" scrolling="no"></iframe>
+    </div>
+
+    <!-- общее для двух страниц -->
       <nav class="nav">
         <a class="tick-link is-active" href="#" data-go="home"><span class="tick-mask"><span class="tick-roll"><span>Work</span><span aria-hidden="true">Work</span></span></span></a>
         <a class="tick-link" href="#" data-go="about"><span class="tick-mask"><span class="tick-roll"><span>About</span><span aria-hidden="true">About</span></span></span></a>
       </nav>
+      <i class="hline" aria-hidden="true"></i>
       <a class="touch tick-link" href="https://t.me/RealPadre" target="_blank" rel="noopener noreferrer" aria-label="Get in touch">
         <span class="tick-mask"><span class="tick-roll"><span>Get in touch</span><span aria-hidden="true">Get in touch</span></span></span>
-        <svg width="18" height="18"><use href="#i-arrow"/></svg>
+        <span class="touch__ic" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.005 7.29V2.998H4.713M2.995 9.005l5.95-5.95"/></svg></span>
       </a>
-    </div>
-
-    <!-- About -->
-    <div class="layer layer--about" data-layer="about" hidden>
-      <div class="about" id="about">
-        <div class="about__inner" id="about-inner">
-          <header class="about__hero">
-            <h2 class="about__title">Come on in,<br>get to know me</h2>
-          </header>
-
-          <section class="sec">
-            <div class="row"><span class="lbl">Info</span><div class="val"><p class="info-p">Hi, I’m Dmitry, a product designer.<br><br>I find the points where users and products connect, bringing together technology, structure and concept.<br><br>I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn’t work, I experiment.</p><div class="avatar" id="avatar" role="button" tabindex="0" aria-label="Change photo"><img class="on" src="assets/img/about/photo-1.webp" alt="Dmitry" draggable="false"><img src="assets/img/about/photo-2.webp" alt="" draggable="false"><img src="assets/img/about/photo-3.webp" alt="" draggable="false"><img src="assets/img/about/photo-4.webp" alt="" draggable="false"><img src="assets/img/about/photo-5.webp" alt="" draggable="false"><img src="assets/img/about/photo-6.webp" alt="" draggable="false"></div></div></div>
-          </section>
-
-          <section class="sec">
-            <div class="row"><span class="lbl">Experiences</span>
-              <div class="val val--stack">
-                <div><p>2026 - Now</p><p class="dim">Web3Eco AG</p></div>
-                <div><p>2025</p><p class="dim">Warax Digital Limited</p></div>
-                <div><p>2023</p><p class="dim">Freelance</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="sec">
-            <div class="row"><span class="lbl">Capabilities</span>
-              <div class="val val--cols">
-                <div><p>Interface design</p><p>Web design</p><p>Design systems</p></div>
-                <div><p>Mobile App Design</p><p>Social creatives</p><p>User flows</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="sec">
-            <div class="row"><span class="lbl">Social</span>
-              <div class="val val--stack val--links">
-                <a class="tick-link tick-link--arrow" href="https://www.instagram.com/umanchuk.art/?hl=ru" target="_blank" rel="noopener noreferrer"><span class="tick-mask"><span class="tick-roll"><span>Instagram</span><span aria-hidden="true">Instagram</span></span></span><svg width="18" height="18"><use href="#i-arrow"/></svg></a>
-                <a class="tick-link tick-link--arrow" href="https://www.linkedin.com/in/dmitriy-umanchuk-284522368/" target="_blank" rel="noopener noreferrer"><span class="tick-mask"><span class="tick-roll"><span>Linkedin</span><span aria-hidden="true">Linkedin</span></span></span><svg width="18" height="18"><use href="#i-arrow"/></svg></a>
-              </div>
-            </div>
-          </section>
-
-          <section class="sec sec--last">
-            <div class="row"><span class="lbl">Portfolio</span>
-              <div class="val val--stack val--links">
-                <a class="tick-link tick-link--arrow" href="https://www.behance.net/dmitriyumanchuk" target="_blank" rel="noopener noreferrer"><span class="tick-mask"><span class="tick-roll"><span>Behance</span><span aria-hidden="true">Behance</span></span></span><svg width="18" height="18"><use href="#i-arrow"/></svg></a>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
-      <div class="about__fade" aria-hidden="true"></div>
-
-      <nav class="nav">
-        <a class="tick-link" href="#" data-go="home"><span class="tick-mask"><span class="tick-roll"><span>Work</span><span aria-hidden="true">Work</span></span></span></a>
-        <a class="tick-link is-active" href="#" data-go="about"><span class="tick-mask"><span class="tick-roll"><span>About</span><span aria-hidden="true">About</span></span></span></a>
-      </nav>
-      <a class="touch tick-link" href="https://t.me/RealPadre" target="_blank" rel="noopener noreferrer" aria-label="Get in touch">
-        <span class="tick-mask"><span class="tick-roll"><span>Get in touch</span><span aria-hidden="true">Get in touch</span></span></span>
-        <svg width="18" height="18"><use href="#i-arrow"/></svg>
-      </a>
-    </div>
 
   </section>
 
-  <!-- МОДАЛКА КЕЙСА: кейс 0 — FastForest (1475:20613), кейс 1 — PolyGate.AI (1829:9378); тексты — в js/main.js (MODAL_CASES), галереи — блоки .cg -->
+  <!-- МОДАЛКА КЕЙСА: кейс 0 — FastForest (1475:20613), кейс 1 — PolyGate.AI (1829:9378), кейс 2 — Norven (2009:44441); тексты — в js/main.js (MODAL_CASES), галереи — блоки .cg -->
   <div class="modal" id="modal" aria-hidden="true">
     <div class="modal__bg" id="modal-bg"></div>
     <article class="modal__panel" id="modal-panel" role="dialog" aria-modal="true" aria-label="FastForest">
       <div class="modal__in" id="modal-in">
-      <button class="modal__x" id="modal-x" type="button" aria-label="Close"><i class="modal__xi"><svg width="10" height="10" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M3.73177 1.5115V3.73372H1.50955M3.73177 3.73372L0.398438 0.400391M3.73177 9.28928V7.06706H1.50955M3.73177 7.06706L0.398438 10.4004M7.0651 1.5115V3.73372H9.28733M7.0651 3.73372L10.3984 0.400391M7.0651 9.28928V7.06706H9.28733M7.0651 7.06706L10.3984 10.4004" stroke="#110C0A" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+      <button class="modal__x" id="modal-x" type="button" aria-label="Close"><i class="modal__xi"><svg width="10" height="10" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M3.73177 1.5115V3.73372H1.50955M3.73177 3.73372L0.398438 0.400391M3.73177 9.28928V7.06706H1.50955M3.73177 7.06706L0.398438 10.4004M7.0651 1.5115V3.73372H9.28733M7.0651 3.73372L10.3984 0.400391M7.0651 9.28928V7.06706H9.28733M7.0651 7.06706L10.3984 10.4004" stroke="#242424" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
       <div class="modal__l">
         <h2 class="modal__t">FastForest</h2>
         <p class="modal__d">The main goal was to bring asset acquisition and asset management together in one system. Investors choose the type and number of assets, review the information, make the purchase and keep working with their assets, all without intermediaries.
@@ -324,63 +342,69 @@ On the same platform, they complete tasks aimed at increasing profit and take pa
 As a result, the platform makes the investor journey clearer and reduces the workload on the sales and support teams.</p>
         <div class="modal__rows">
           <div class="modal__row"><span class="modal__k">Category</span><span class="modal__v">Mobile App</span></div>
-          <div class="modal__row"><span class="modal__k">Year</span><span class="modal__v">2025</span></div>
+          <div class="modal__row"><span class="modal__k">Year</span><span class="modal__v">2026</span></div>
           <div class="modal__row"><span class="modal__k">Industry</span><span class="modal__v">Fintech, Investments</span></div>
         </div>
       </div>
       <div class="modal__r" id="modal-r"><div class="modal__rin" id="modal-rin"><div class="modal__sw" id="modal-sw">
         <div class="cg" data-g="0">
           <div class="pg-a">
-            <div class="pgb pgb--h1"><img src="assets/img/cases/fastforest/1.webp" alt="" draggable="false"></div>
-            <div class="pgb pgb--h1"><video muted loop playsinline preload="metadata" poster="assets/video/fastforest/video-2-poster.webp" aria-label="FastForest — app screens"><source src="assets/video/fastforest/video-2.mp4" type="video/mp4"><source src="assets/video/fastforest/video-2.webm" type="video/webm"></video></div>
-            <div class="pgb pgb--h2"><img src="assets/img/cases/fastforest/3.webp" alt="" draggable="false"></div>
-            <div class="pgb pgb--h2"><img src="assets/img/cases/fastforest/4.webp" alt="" draggable="false"></div>
+            <div class="pgb pgb--h1"><img data-src="assets/img/cases/fastforest/01.webp" alt="" draggable="false"></div>
+            <div class="pgb pgb--h1"><video muted loop playsinline preload="none" data-poster="assets/video/fastforest/02-video-poster.webp" aria-label="FastForest — app screens"><source src="assets/video/fastforest/02-video.mp4" type="video/mp4"><source src="../shared/video/fastforest/02-video.webm" type="video/webm"></video></div>
+            <div class="pgb pgb--h2"><img data-src="assets/img/cases/fastforest/03.webp" alt="" draggable="false"></div>
+            <div class="pgb pgb--h2"><img data-src="assets/img/cases/fastforest/04.webp" alt="" draggable="false"></div>
           </div>
-          <div class="pgb pgb--h2"><img src="assets/img/cases/fastforest/5.webp" alt="" draggable="false"></div>
-          <div class="pg-two"><div class="pgb pgt"><img src="assets/img/cases/fastforest/6.webp" alt="" draggable="false"></div><div class="pgb pgt"><img src="assets/img/cases/fastforest/7.webp" alt="" draggable="false"></div></div>
-          <div class="pgb pgb--500 pgb--h1"><img src="assets/img/cases/fastforest/8.webp" alt="" draggable="false"></div>
-          <div class="pgb pgb--h2"><img src="assets/img/cases/fastforest/9.webp" alt="" draggable="false"></div>
-          <div class="pgb pgb--500 pgb--h1"><video muted loop playsinline preload="metadata" poster="assets/video/fastforest/video-1-poster.webp" aria-label="FastForest — support chat"><source src="assets/video/fastforest/video-1.mp4" type="video/mp4"><source src="assets/video/fastforest/video-1.webm" type="video/webm"></video></div>
-          <div class="pgb pgb--h2"><img src="assets/img/cases/fastforest/11.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--h2"><img data-src="assets/img/cases/fastforest/05.webp" alt="" draggable="false"></div>
+          <div class="pg-two"><div class="pgb pgt"><img data-src="assets/img/cases/fastforest/06.webp" alt="" draggable="false"></div><div class="pgb pgt"><img data-src="assets/img/cases/fastforest/07.webp" alt="" draggable="false"></div></div>
+          <div class="pgb pgb--500 pgb--h1"><img data-src="assets/img/cases/fastforest/08.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--h2"><img data-src="assets/img/cases/fastforest/09.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--500 pgb--h1"><video muted loop playsinline preload="none" data-poster="assets/video/fastforest/10-video-poster.webp" aria-label="FastForest — support chat"><source src="assets/video/fastforest/10-video.mp4" type="video/mp4"><source src="../shared/video/fastforest/10-video.webm" type="video/webm"></video></div>
+          <div class="pgb pgb--h2"><img data-src="assets/img/cases/fastforest/11.webp" alt="" draggable="false"></div>
         </div>
         <div class="cg" data-g="1">
           <div class="pg-a">
-            <div class="pgb pgb--h1"><img src="assets/img/cases/polygate/1.webp" alt="" draggable="false"></div>
-            <div class="pg-two"><div class="pgb pgt"><img src="assets/img/cases/polygate/2.webp" alt="" draggable="false"></div><div class="pgb pgt"><img src="assets/img/cases/polygate/3.webp" alt="" draggable="false"></div></div>
-            <div class="pgb pgb--h2"><img src="assets/img/cases/polygate/4.webp" alt="" draggable="false"></div>
+            <div class="pgb pgb--h1"><img data-src="assets/img/cases/polygate/01.webp" alt="" draggable="false"></div>
+            <div class="pg-two"><div class="pgb pgt"><img data-src="assets/img/cases/polygate/02.webp" alt="" draggable="false"></div><div class="pgb pgt"><img data-src="assets/img/cases/polygate/03.webp" alt="" draggable="false"></div></div>
+            <div class="pgb pgb--h2"><img data-src="assets/img/cases/polygate/04.webp" alt="" draggable="false"></div>
           </div>
-          <div class="pgb pgb--500 pgb--h1"><img src="assets/img/cases/polygate/5.webp" alt="" draggable="false"></div>
-          <div class="pgb pgb--h2"><img src="assets/img/cases/polygate/6.webp" alt="" draggable="false"></div>
-          <div class="pgb pgb--500 pgb--h1"><img src="assets/img/cases/polygate/7.webp" alt="" draggable="false"></div>
-          <div class="pgb pgb--500 pgb--h1"><img src="assets/img/cases/polygate/8.webp" alt="" draggable="false"></div>
-          <div class="pgb pgb--h2"><img src="assets/img/cases/polygate/9.webp" alt="" draggable="false"></div>
-          <div class="pgb pgb--h2"><img src="assets/img/cases/polygate/10.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--500 pgb--h1"><img data-src="assets/img/cases/polygate/05.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--h2"><img data-src="assets/img/cases/polygate/06.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--500 pgb--h1"><img data-src="assets/img/cases/polygate/07.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--500 pgb--h1"><img data-src="assets/img/cases/polygate/08.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--h2"><img data-src="assets/img/cases/polygate/09.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--h2"><img data-src="assets/img/cases/polygate/10.webp" alt="" draggable="false"></div>
+        </div>
+        <div class="cg" data-g="2">
+          <div class="pgb pgb--h1"><img data-src="assets/img/cases/norven/01.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--500 pgb--h1"><img data-src="assets/img/cases/norven/02.webp" alt="" draggable="false"></div>
+          <div class="pgb pgb--h2"><img data-src="assets/img/cases/norven/03.webp" alt="" draggable="false"></div>
         </div>
       </div></div><canvas class="modal__fx" id="modal-fx"></canvas></div>
       </div>
     </article>
-    <div class="mcur" id="mcur" aria-hidden="true"><div class="c"><i></i><b></b></div></div>
   </div>
 
 </main>
-<div class="mcur" id="acur" aria-hidden="true"><div class="c"><i><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M5.0026 1.25065V0.833984M5.0026 9.16732V8.75065M8.7526 5.00065H9.16927M0.835938 5.00065H1.2526M7.71094 2.29232L8.33594 1.66732M1.66927 8.33398L2.29427 7.70898M1.66927 1.66732L2.29427 2.29232M7.71094 7.70898L8.33594 8.33398" stroke-width="0.833333" stroke-linecap="round" stroke="#DBD0CC"/><path d="M6.66927 5.00065C6.66927 5.92113 5.92308 6.66732 5.0026 6.66732C4.08213 6.66732 3.33594 5.92113 3.33594 5.00065C3.33594 4.08018 4.08213 3.33398 5.0026 3.33398C5.92308 3.33398 6.66927 4.08018 6.66927 5.00065Z" stroke-width="0.833333" stroke-linecap="round" stroke="#DBD0CC"/></svg></i><b>customize</b></div></div>
+<div class="mcur" id="mcur" aria-hidden="true"><div class="c"><i></i><b></b></div></div>
+<div class="mcur" id="acur" aria-hidden="true"><div class="c"><i><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M5.0026 1.25065V0.833984M5.0026 9.16732V8.75065M8.7526 5.00065H9.16927M0.835938 5.00065H1.2526M7.71094 2.29232L8.33594 1.66732M1.66927 8.33398L2.29427 7.70898M1.66927 1.66732L2.29427 2.29232M7.71094 7.70898L8.33594 8.33398" stroke-width="0.833333" stroke-linecap="round" stroke="#0C0B0D"/><path d="M6.66927 5.00065C6.66927 5.92113 5.92308 6.66732 5.0026 6.66732C4.08213 6.66732 3.33594 5.92113 3.33594 5.00065C3.33594 4.08018 4.08213 3.33398 5.0026 3.33398C5.92308 3.33398 6.66927 4.08018 6.66927 5.00065Z" stroke-width="0.833333" stroke-linecap="round" stroke="#0C0B0D"/></svg></i><b>customize</b></div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer" aria-hidden="true">
   <div class="lb__stage" id="lb-stage"></div>
   <div class="lb__bar"><span><b id="lb-n">1</b> <i id="lb-t">/ 1</i></span><button class="lb__x" id="lb-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L14 14M14 2L2 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></div>
 </div>
-<script src="js/main.js?v=20261225b"></script>
+<script src="js/background-dark.js?v=20261229a"></script>
+<script src="js/main.js?v=20261229a"></script>
 <script>
 /* загрузка: минимум 2,8 с, чтобы страница, слайдер и картинки успели подгрузиться; затем плавный выход и запуск анимации стопки */
 (function(){
-  var L=document.getElementById('loader'), n=document.getElementById('ld-n'), b=document.getElementById('ld-b'), car=document.getElementById('carousel'), right=document.getElementById('right');
-  var first=(location.hash==='#about')?'about':'home';
+  var L=document.getElementById('loader'), n=document.getElementById('ld-n'), b=document.getElementById('ld-b'), car=document.getElementById('carousel');
+  var first=location.hash==='#about'?'about':'home';
   var t0=performance.now(), MIN=2800, MAX=9000, ready=false, win=false, shown=0, last=t0, done=false;
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){ win=true; });
   
   function ease(t){ return 1-Math.pow(1-t,2.2); }
   function tick(now){
     if(done)return; var el=now-t0, dt=Math.min(now-last,50)/1000; last=now;
-    var av=document.querySelector('#avatar img.on'); ready=first==='about'?!!(window.__pxReady&&av&&av.complete):window.__cs.ready; var ok=(ready&&win)||el>MAX, cap=ok?1:.9, target=Math.min(ease(Math.min(el/MIN,1)),cap);
+    var av=document.querySelector('#avatar img.on'); ready=first==='about'?!!(window.__aboutReady&&av&&av.complete):window.__cs.ready; var ok=(ready&&win)||el>MAX, cap=ok?1:.9, target=Math.min(ease(Math.min(el/MIN,1)),cap);
     shown+=(target-shown)*(1-Math.exp(-dt*9)); if(target-shown<.001)shown=target;
     n.textContent=Math.round(shown*100)+'%'; b.style.transform='scaleX('+shown+')';
     if(ok&&el>=MIN&&shown>=.999){ done=true; L.classList.add('is-done'); if(window.__loadedRes)window.__loadedRes(); if(first==='home')setTimeout(function(){ try{car.contentWindow.postMessage({type:'intro-start'},'*');}catch(e){} },180); else window.__carIntroPending=true; return; }
@@ -389,5 +413,6 @@ As a result, the platform makes the investor journey clearer and reduces the wor
   requestAnimationFrame(tick);
 })();
 </script>
+<div id="themering" aria-hidden="true"></div>
 </body>
 </html>

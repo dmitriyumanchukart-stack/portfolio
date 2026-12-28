@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About cards</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage.ln{cursor:pointer}
+canvas{display:block;width:100%;height:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@font-face{font-family:"JetBrains Mono";src:url("../../shared/fonts/JetBrainsMono-Variable.woff") format("woff");font-weight:100 800;font-display:swap}
+@font-face{font-family:"Manrope";src:url("../../shared/fonts/Manrope-Variable.woff") format("woff");font-weight:200 800;font-display:swap}
+</style></head><body>
+<div id="stage"></div>
+<div class="sr">
+  <h2>Experiences</h2><p>2026 - Now, Web3Eco AG</p><p>2025, Warax Digital Limited</p><p>2023, Freelance</p>
+  <h2>Capabilities</h2><p>Interface design, Web design, Design systems, Mobile App Design, Social creatives, User flows</p>
+  <h2>Social</h2>
+  <a href="https://www.instagram.com/umanchuk.art/?hl=ru" target="_blank" rel="noopener noreferrer">Instagram</a>
+  <a href="https://www.linkedin.com/in/dmitriy-umanchuk-284522368/" target="_blank" rel="noopener noreferrer">Linkedin</a>
+</div>
+<script>
+(function(){
+'use strict';
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var stage=document.getElementById('stage');
+var cv=document.createElement('canvas'); stage.appendChild(cv);
+var gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});
+function say(m){ try{parent.postMessage(m,'*');}catch(_){} }
+/* Glass сверху и снизу — те же значения, что в прежней карусели */
+var SG_BAND=.13, SG_STR=.6, SG_CURVE=1., SG_CA=.01;
+var SQ_S=.6;
+function sqCorner(R,s,B){ if(R<=0)return null; R=Math.min(R,B); var D=Math.PI/180, p=(1+s)*R; s=Math.min(s,B/R-1); p=Math.min(p,B);
+  var am=90*(1-s), arc=Math.sin(am/2*D)*R*Math.SQRT2, al=(90-am)/2, p34=R*Math.tan(al/2*D), be=45*s*D, c=p34*Math.cos(be), d=c*Math.tan(be), b=(p-arc-c-d)/3;
+  return {a:2*b,b:b,c:c,d:d,p:p,arc:arc,R:R}; }
+function sqPath(w,h,r,s){
+  s=s==null?SQ_S:s; var B=Math.min(w,h)/2, k=r.map(function(x){ return sqCorner(x,s,B); });
+  function f(n){ return Math.round(n*100)/100; } function q(t,a){ return t+a.map(f).join(' '); }
+  var tl=k[0],tr=k[1],br=k[2],bl=k[3], o='M'+f(w-(tr?tr.p:0))+' 0', a,b,c,d,R,A;
+  if(tr){ a=tr.a;b=tr.b;c=tr.c;d=tr.d;R=tr.R;A=tr.arc; o+=q('c',[a,0,a+b,0,a+b+c,d])+q('a',[R,R,0,0,1,A,A])+q('c',[d,c,d,b+c,d,a+b+c]); } else o+='L'+w+' 0';
+  o+='L'+f(w)+' '+f(h-(br?br.p:0));
+  if(br){ a=br.a;b=br.b;c=br.c;d=br.d;R=br.R;A=br.arc; o+=q('c',[0,a,0,a+b,-d,a+b+c])+q('a',[R,R,0,0,1,-A,A])+q('c',[-c,d,-(b+c),d,-(a+b+c),d]); } else o+='L'+w+' '+f(h);
+  o+='L'+f(bl?bl.p:0)+' '+f(h);
+  if(bl){ a=bl.a;b=bl.b;c=bl.c;d=bl.d;R=bl.R;A=bl.arc; o+=q('c',[-a,0,-(a+b),0,-(a+b+c),-d])+q('a',[R,R,0,0,1,-A,-A])+q('c',[-d,-c,-d,-(b+c),-d,-(a+b+c)]); } else o+='L0 '+f(h);
+  o+='L0 '+f(tl?tl.p:0);
+  if(tl){ a=tl.a;b=tl.b;c=tl.c;d=tl.d;R=tl.R;A=tl.arc; o+=q('c',[0,-a,0,-(a+b),d,-(a+b+c)])+q('a',[R,R,0,0,1,A,-A])+q('c',[c,-d,b+c,-d,a+b+c,-d]); } else o+='L0 0';
+  return o+'Z'; }
+
+function mk(vs,fs){ function sh(t,s){ var o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o)); return o; }
+  var p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null; }
+function locs(p,n){ var o={}; n.forEach(function(k){ o[k]=gl.getUniformLocation(p,k); }); return o; }
+var VS='#version 300 es\nin vec2 aPos; uniform vec2 uOrigin,uSize,uView; out vec2 vUV;\nvoid main(){ vUV=aPos; vec2 px=uOrigin+aPos*uSize; gl_Position=vec4(px.x/uView.x*2.-1.,1.-px.y/uView.y*2.,0.,1.); }';
+var FS='#version 300 es\nprecision highp float; uniform sampler2D uMap; uniform float uA; in vec2 vUV; out vec4 o;\nvoid main(){ o=texture(uMap,vUV)*uA; }';
+/* ---------- проход 2: Glass у верхнего и нижнего края (формула: дуга окружности + спектр из 16 выборок) ---------- */
+var FS2='#version 300 es\n'+
+'precision highp float;\n'+
+'uniform sampler2D uTex; uniform vec2 uDims; uniform float uDpr,uBand,uStr;\n'+
+'out vec4 o;\n'+
+'vec4 sampleL(vec2 lp){ vec2 uv=lp/uDims; if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.) return vec4(0.); return textureLod(uTex,vec2(uv.x,1.-uv.y),0.); }\n'+
+'float sag(float t){ t=clamp(pow(t,'+SG_CURVE.toFixed(2)+'),0.,1.); return 1.-sqrt(1.-t*t); }\n'+
+'void main(){\n'+
+'  vec2 lp=vec2(gl_FragCoord.x/uDpr, uDims.y-gl_FragCoord.y/uDpr);\n'+
+'  float tt=0., dir=1.;\n'+
+'  if(lp.y<uBand){ tt=(uBand-lp.y)/uBand; dir=1.; } else if(lp.y>uDims.y-uBand){ tt=(lp.y-(uDims.y-uBand))/uBand; dir=-1.; }\n'+
+'  if(tt<=0.){ o=sampleL(lp); return; }\n'+
+'  float dist=sag(tt)*uBand*uStr;\n'+
+'  vec2 base=vec2(lp.x,lp.y+dir*dist);\n'+
+'  vec3 acc=vec3(0.), ws=vec3(0.); float aa=0.;\n'+
+'  for(int i=0;i<16;i++){\n'+
+'    float k=float(i)/15.;\n'+
+'    vec3 w=vec3(smoothstep(.8,.2,k), smoothstep(0.,.5,k)*smoothstep(1.,.5,k), smoothstep(.2,.8,k));\n'+
+'    float sh=(k-.5)*'+SG_CA+'*dist*30.;\n'+
+'    vec4 q=sampleL(vec2(base.x,clamp(base.y+sh,0.,uDims.y-.5)));\n'+
+'    acc+=q.rgb*w; ws+=w; aa+=q.a*(w.r+w.g+w.b)/3.;\n'+
+'  }\n'+
+'  float al=aa/((ws.r+ws.g+ws.b)/3.); o=vec4(min(acc/ws,vec3(al)),al);\n'+
+'}';
+
+var VS2='#version 300 es\nvoid main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }';
+
+var prog=gl&&mk(VS,FS), prog2=gl&&mk(VS2,FS2);
+if(!prog||!prog2){ stage.textContent='WebGL2 unavailable'; say({type:'about-ready'}); return; }
+var U=locs(prog,['uOrigin','uSize','uView','uMap','uA']), U2=locs(prog2,['uTex','uDims','uDpr','uBand','uStr']);
+var vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+var vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+var loc=gl.getAttribLocation(prog,'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+var vaoE=gl.createVertexArray(), fboTex=gl.createTexture(), fbo=gl.createFramebuffer();
+function texParams(){ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); }
+
+
+/* строка как в Figma/CSS: top и высота строки макета, базовая линия считается по метрикам шрифта */
+function T(x,s,px,top,lh){ var m=x.measureText(s), a=m.fontBoundingBoxAscent, d=m.fontBoundingBoxDescent; if(a===undefined){ x.textBaseline='middle'; x.fillText(s,px,top+lh/2); return; } x.textBaseline='alphabetic'; x.fillText(s,px,top+Math.floor((lh-a-d)/2+a)); }
+/* подложка карточки: #F4F4F4 40% и внутренняя обводка 1px белым 37% */
+var DARK=false;
+/* цвета макета: светлый → тёмный */
+var NIGHT={'#242424':'#f2f2f2','#4e4e4e':'#c6c6c6','#989898':'#989898','label':'#6a6a6a'};
+function C(c){ return DARK?NIGHT[c]:(c==='label'?'#989898':c); }
+function cardBg(x,w,h,r){ if(DARK){ x.fillStyle='#202020'; x.fill(new Path2D(sqPath(w,h,[r,r,r,r]))); return; } x.fillStyle='rgba(244,244,244,.4)'; x.fill(new Path2D(sqPath(w,h,[r,r,r,r]))); x.save(); x.translate(.5,.5); x.strokeStyle='rgba(255,255,255,.37)'; x.lineWidth=1; x.stroke(new Path2D(sqPath(w-1,h-1,[r-.5,r-.5,r-.5,r-.5]))); x.restore(); }
+/* макет 1970:6950 (1280×832): колонка 513, отступ сверху 134, между карточками 32, радиус 40, поля 32 + 1px обводки */
+var CW=513, GAP=32, TOP=134, PAD=33;
+var DESC="I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn't work, I experiment.";
+var JOBS=[['2026 - Now','Web3Eco AG',DESC],['2025','Warax Digital Limited',DESC],['2023','Freelance',DESC]];
+var SKILLS=[['Interface design','Web design','Design systems'],['Mobile App Design','Social creatives','User flows']];
+var anchors=[].slice.call(document.querySelectorAll('.sr a'));
+var LINKS=anchors.map(function(a){ return {t:a.textContent.toLowerCase(), href:a.href, p:0, on:false, box:null}; });
+var raf=0, fresh=true;
+function kick(){ if(!raf){ fresh=true; raf=requestAnimationFrame(frame); } }
+var W=1,H=1,DPR=1,S=1, fontsOk=false, dirty=4, started=false, visible=false, t0=0, last=performance.now();
+function font(x,weight,size,ls,color,mono){ x.font=weight+' '+size+'px '+(mono?'"JetBrains Mono",ui-monospace,monospace':'"Manrope",system-ui,sans-serif'); if('letterSpacing' in x)x.letterSpacing=ls+'px'; x.fillStyle=color; }
+function wrap(x,text,w){ var out=[], line=''; text.split(' ').forEach(function(word){ var t=line?line+' '+word:word; if(line&&x.measureText(t).width>w){ out.push(line); line=word; } else line=t; }); if(line)out.push(line); return out; }
+function label(x,s){ font(x,400,12,-.48,C('label'),true); T(x,s.toUpperCase(),PAD,PAD,16); }
+/* высоты считаются той же функцией, что и рисование */
+function experiences(x){
+  var y=PAD+16+32; label(x,'Experiences');
+  JOBS.forEach(function(j,i){ if(i)y+=24;
+    font(x,600,16,-.16,C('#242424')); T(x,j[0].toLowerCase(),PAD,y,20); y+=20+4;
+    font(x,500,14,0,C('#4e4e4e')); T(x,j[1].toLowerCase(),PAD,y,18); y+=18+16;
+    font(x,300,14,0,C('#989898')); wrap(x,j[2].toLowerCase(),CW-PAD*2).forEach(function(l){ T(x,l,PAD,y,18); y+=18; }); });
+  return y+PAD; }
+function capabilities(x){
+  var y0=PAD+16+32; label(x,'Capabilities'); font(x,500,14,0,C('#242424'));
+  SKILLS.forEach(function(col,c){ col.forEach(function(s,i){ T(x,s.toLowerCase(),PAD+c*(131+81),y0+i*26,18); }); });
+  return y0+18*3+8*2+PAD; }
+function social(x){
+  var y=PAD+16+32, px=PAD; label(x,'Social'); font(x,500,14,0,C('#242424'));
+  LINKS.forEach(function(k){
+    var w=Math.round(x.measureText(k.t).width);
+    k.box={x:px,y:y-4,w:w+8+18,h:26};
+    x.save(); x.beginPath(); x.rect(px-1,y,w+3,18); x.clip(); var e=1-Math.pow(1-k.p,3); T(x,k.t,px,y-e*18,18); T(x,k.t,px,y+18-e*18,18); x.restore();
+    if(k.on)x.fillRect(px,y+20,w,1);
+    x.save(); x.translate(px+w+8,y); x.scale(1.5,1.5); x.strokeStyle=C('#242424'); x.lineWidth=.75; x.lineCap=x.lineJoin='round'; x.stroke(new Path2D('M9.005 7.29V2.998H4.713M2.995 9.005l5.95-5.95')); x.restore();
+    px+=w+8+18+119; });
+  return y+18+PAD; }
+var cards=[experiences,capabilities,social].map(function(draw){ return {draw:draw, cv:document.createElement('canvas'), tex:gl.createTexture(), h:0, y:0, stale:true}; });
+function measure(){ var x=document.createElement('canvas').getContext('2d'), y=0;
+  cards.forEach(function(r){ r.h=r.draw(x); r.y=y; y+=r.h+GAP; }); total=y-GAP; }
+var total=824;
+function paint(r){
+  var k=S*DPR, w=Math.max(1,Math.round(CW*k)), h=Math.max(1,Math.round(r.h*k));
+  if(r.cv.width!==w||r.cv.height!==h){ r.cv.width=w; r.cv.height=h; }
+  var x=r.cv.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); x.setTransform(w/CW,0,0,h/r.h,0,0);
+  cardBg(x,CW,r.h,40);
+  x.textAlign='left'; r.draw(x);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,r.tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,r.cv); texParams(); r.stale=false;
+}
+/* ---------- свободный скролл с началом и концом ---------- */
+var pos=0, tgt=0, vel=0, maxPos=0;
+function originX(){ return W*.7083+6.83*S-CW*S/2; }
+function originY(){ return H/2+(TOP-416)*S; }
+function clamp(v){ return Math.max(0,Math.min(maxPos,v)); }
+function layout(){
+  W=Math.max(stage.clientWidth,1); H=Math.max(stage.clientHeight,1); DPR=Math.min(window.devicePixelRatio||1,2);
+  S=Math.min(Math.max(W,901)/1280,H/832);
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,fboTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,cv.width,cv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null); texParams();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fboTex,0); gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  /* конец прокрутки: низ последней карточки встаёт выше зоны стекла */
+  maxPos=Math.max(0,(originY()+total*S-(H-Math.max(TOP*S,H*SG_BAND)))/S);
+  pos=tgt=clamp(tgt);
+  cards.forEach(function(r){ r.stale=true; }); dirty=4; kick();
+}
+function wheel(d){ if(!started)return; vel=0; tgt=clamp(tgt+d/S); kick(); }
+stage.addEventListener('wheel',function(e){ e.preventDefault(); var d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX; if(e.deltaMode===1)d*=16; else if(e.deltaMode===2)d*=H; wheel(d); },{passive:false});
+function key(k){ if(k==='ArrowDown')wheel(120); else if(k==='ArrowUp')wheel(-120); else if(k==='PageDown')wheel(400); else if(k==='PageUp')wheel(-400); }
+window.addEventListener('keydown',function(e){ key(e.key); });
+function linkAt(px,py){ if(!started)return null; var x=(px-originX())/S, y=(py-originY())/S+pos-cards[2].y;
+  for(var i=0;i<LINKS.length;i++){ var b=LINKS[i].box; if(b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return LINKS[i]; } return null; }
+var mx=-1,my=-1, focusLink=null;
+function hover(){ var k=mx<0?null:linkAt(mx,my); LINKS.forEach(function(l){ var on=l===k||l===focusLink; if(l.on!==on){ l.on=on; cards[2].stale=true; dirty=2; kick(); } }); stage.classList.toggle('ln',!!k); }
+var drag=false, moved=0, sx=0, sy=0, ly=0, lt=0;
+stage.addEventListener('pointerdown',function(e){ if(!started||e.button!==0)return; drag=true; moved=0; sx=e.clientX; sy=ly=e.clientY; lt=performance.now(); vel=0; tgt=pos; try{stage.setPointerCapture(e.pointerId);}catch(_){} kick(); });
+stage.addEventListener('pointermove',function(e){
+  if(drag){ var n=performance.now(), dy=(e.clientY-ly)/S, dt=Math.max(n-lt,1); ly=e.clientY; lt=n; moved=Math.max(moved,Math.abs(e.clientX-sx),Math.abs(e.clientY-sy)); if(moved>6){ pos=tgt=clamp(tgt-dy); vel+=(-dy/dt*1000-vel)*.5; dirty=2; } kick(); }
+  if(e.pointerType!=='touch'){ mx=e.clientX; my=e.clientY; hover(); } });
+function up(e){ if(!drag)return; drag=false; kick(); if(performance.now()-lt>90)vel=0;
+  if(moved<=6&&e.type==='pointerup'){ vel=0; var k=linkAt(e.clientX,e.clientY); if(k)window.open(k.href,'_blank','noopener,noreferrer'); } }
+stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',up);
+stage.addEventListener('pointerleave',function(){ mx=-1; hover(); });
+anchors.forEach(function(a,i){ a.addEventListener('focus',function(){ focusLink=LINKS[i]; tgt=maxPos; hover(); kick(); }); a.addEventListener('blur',function(){ focusLink=null; hover(); }); });
+/* ---------- появление при первом заходе: карточки поднимаются снизу по очереди ---------- */
+function ez(t){ var lo=0,hi=1,u=t,i; for(i=0;i<20;i++){ u=(lo+hi)/2; var x=3*(1-u)*(1-u)*u*.16+3*(1-u)*u*u*.24+u*u*u; if(x<t)lo=u; else hi=u; } return 3*(1-u)*(1-u)*u*.8+3*(1-u)*u*u+u*u*u; }
+function startIntro(){ if(started)return; started=true; t0=performance.now()+200; dirty=4; kick(); }
+window.addEventListener('message',function(e){ var d=e.data; if(!d||e.source!==parent)return;
+  if(d.type==='theme'&&DARK!==!!d.dark){ DARK=!!d.dark; cards.forEach(function(r){ r.stale=true; }); dirty=4; }
+  if(d.type==='intro-start')startIntro();
+  if(d.type==='about-visible'){ visible=!!d.v; if(visible){ tgt=pos=0; vel=0; mx=-1; hover(); last=performance.now(); layout(); } }
+  if(d.type==='wheel')wheel(d.d);
+  if(d.type==='key')key(d.k);
+  kick(); });
+document.addEventListener('visibilitychange',kick);
+window.addEventListener('resize',layout);
+function render(now){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(prog); gl.bindVertexArray(vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform2f(U.uView,W,H); gl.uniform1i(U.uMap,0); gl.activeTexture(gl.TEXTURE0);
+  cards.forEach(function(r,i){
+    var t=reduce?1:(started?Math.max(0,Math.min(1,(now-t0-i*160)/1050)):0); if(t<=0)return;
+    var y=originY()+(r.y-pos)*S; if(y>H+100||y+r.h*S<-100)return;
+    if(r.stale)paint(r);
+    var e=ez(t); gl.bindTexture(gl.TEXTURE_2D,r.tex); gl.uniform1f(U.uA,e);
+    gl.uniform2f(U.uOrigin,originX(),y+(1-e)*72*S); gl.uniform2f(U.uSize,CW*S,r.h*S); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,cv.width,cv.height); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(prog2); gl.bindVertexArray(vaoE);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,fboTex); gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(U2.uTex,1); gl.uniform2f(U2.uDims,W,H); gl.uniform1f(U2.uDpr,DPR); gl.uniform1f(U2.uBand,Math.round(H*SG_BAND)); gl.uniform1f(U2.uStr,SG_STR);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+function frame(now){
+  raf=0;
+  var dt=fresh?1/60:Math.max(0,Math.min(now-last,50))/1000; fresh=false; last=now;
+  if(!visible||!fontsOk||document.hidden)return;
+  if(!drag&&Math.abs(vel)>5){ tgt=clamp(tgt+vel*dt); vel*=Math.exp(-dt*4); }
+  var moving=Math.abs(tgt-pos)>.05;
+  if(moving){ pos+=(tgt-pos)*(reduce?1:1-Math.exp(-dt*11)); if(mx>=0)hover(); } else pos=tgt;
+  LINKS.forEach(function(l){ var to=l.on?1:0; if(l.p!==to){ l.p=reduce?to:Math.max(0,Math.min(1,l.p+(l.on?dt:-dt)/.4)); cards[2].stale=true; dirty=2; } });
+  var anim=started&&!reduce&&now-t0<1500;
+  if(!moving&&!anim&&!drag&&dirty<=0)return;
+  if(dirty>0)dirty--;
+  render(now);
+  var linking=LINKS.some(function(l){ return l.p!==(l.on?1:0); });
+  if(moving||anim||drag||dirty>0||linking||Math.abs(vel)>5){ if(!raf)raf=requestAnimationFrame(frame); }
+}
+Promise.all([document.fonts.load('600 16px "Manrope"'),document.fonts.load('500 14px "Manrope"'),document.fonts.load('300 14px "Manrope"'),document.fonts.load('400 12px "JetBrains Mono"')]).catch(function(){}).then(function(){ fontsOk=true; measure(); layout(); say({type:'about-ready'}); if(window.parent!==window)say({type:'theme?'}); if(window.parent===window){ visible=true; setTimeout(startIntro,200); } });
+kick();
+window.__ab={get running(){return !!raf;},get pos(){return pos;},get max(){return maxPos;},linkRect:function(i){ var b=LINKS[i].box; return {x:originX()+(b.x+b.w/2)*S,y:originY()+(cards[2].y+b.y+b.h/2-pos)*S}; }};
+})();
+</script></body></html>
