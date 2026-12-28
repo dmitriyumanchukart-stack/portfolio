@@ -184,7 +184,7 @@ anchors.forEach(function(a,i){ a.addEventListener('focus',function(){ focusLink=
 function ez(t){ var lo=0,hi=1,u=t,i; for(i=0;i<20;i++){ u=(lo+hi)/2; var x=3*(1-u)*(1-u)*u*.16+3*(1-u)*u*u*.24+u*u*u; if(x<t)lo=u; else hi=u; } return 3*(1-u)*(1-u)*u*.8+3*(1-u)*u*u+u*u*u; }
 function startIntro(){ if(started)return; started=true; t0=performance.now()+200; dirty=4; kick(); }
 window.addEventListener('message',function(e){ var d=e.data; if(!d||e.source!==parent)return;
-  if(d.type==='theme'&&DARK!==!!d.dark){ DARK=!!d.dark; cards.forEach(function(r){ r.stale=true; }); dirty=4; }
+  if(d.type==='theme'&&DARK!==!!d.dark){ DARK=!!d.dark; cards.forEach(function(r){ r.stale=true; }); dirty=4;  /* скрытый экран перерисовываем сразу, иначе при показе на миг виден кадр в старой теме */ if(!visible&&fontsOk&&W>1)render(performance.now()); }
   if(d.type==='intro-start')startIntro();
   if(d.type==='about-visible'){ visible=!!d.v; if(visible){ tgt=pos=0; vel=0; mx=-1; hover(); last=performance.now(); layout(); } }
   if(d.type==='wheel')wheel(d.d);

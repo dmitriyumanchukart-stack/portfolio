@@ -242,15 +242,25 @@ var $m=function(s){ return modal.querySelector(s); };
 function manim(el,kf,opt){ if(!el||!el.animate||reduce)return null; var a=el.animate(kf,opt); modalAnims.push(a); return a; }
 function cancelModalAnims(){ modalAnims.forEach(function(a){ try{ a.cancel(); }catch(e){} }); modalAnims=[]; }
 /* очередь появления: название → абзацы описания по одному → значения Category/Year/Industry */
-var TXT_GROUP=120, TXT_VAL=40;
-function txtItems(){ var l=$m('.modal__l'); return [l.querySelector('.modal__t')].concat([].slice.call(l.querySelectorAll('.modal__pp')),[].slice.call(l.querySelectorAll('.modal__v'))); }
-function txtOrder(){ var n=$m('.modal__l').querySelectorAll('.modal__pp').length;
-  return function(i){ return i<=n ? i*TXT_GROUP : (n+1)*TXT_GROUP+(i-n-1)*TXT_VAL; }; }
-function txtIn(delay,dur){ var at=txtOrder(); txtItems().forEach(function(el,i){ var h=el.offsetHeight+4;
+var TXT_LINE=70, TXT_VAL=40;
+/* описание режется на строки по фактическим переносам; повторный вызов пересобирает их под новую ширину */
+function lineUp(){
+  [].forEach.call(modal.querySelectorAll('.modal__pp'),function(p){
+    var words=(p._t||(p._t=p.textContent)).split(/\s+/), lines=[], top=-1e9; p.textContent='';
+    var spans=words.map(function(w){ var s=document.createElement('span'); s.textContent=w+' '; p.appendChild(s); return s; });
+    spans.forEach(function(s){ var y=s.offsetTop; if(y>top+1){ lines.push(''); top=y; } lines[lines.length-1]+=s.textContent; });
+    p.textContent=''; lines.forEach(function(l){ var s=document.createElement('span'); s.className='modal__ln'; s.textContent=l.replace(/\s+$/,''); p.appendChild(s); }); });
+}
+function txtItems(){ var l=$m('.modal__l'); return [l.querySelector('.modal__t')].concat([].slice.call(l.querySelectorAll('.modal__ln')),[].slice.call(l.querySelectorAll('.modal__v'))); }
+/* очередь: заголовок, строки описания, затем значения внизу */
+function txtOrder(line){ var n=$m('.modal__l').querySelectorAll('.modal__ln').length;
+  return function(i){ return i<=n ? i*line : (n+1)*line+(i-n-1)*TXT_VAL; }; }
+function txtTime(line){ return txtOrder(line)(txtItems().length); }
+function txtIn(delay,dur,line){ var at=txtOrder(line||TXT_LINE); txtItems().forEach(function(el,i){ var h=el.offsetHeight+4;
   manim(el,[{transform:'translateY('+h+'px)',clipPath:'inset(-4px -8px '+h+'px -8px)'},{transform:'none',clipPath:'inset(-4px -8px -4px -8px)'}],{duration:dur,delay:delay+at(i),easing:EZ_OUT,fill:'backwards'}); }); }
 /* step>0 — уход по очереди (переключение кейсов); возвращает общую длительность */
-function txtOut(dur,step){ var n=$m('.modal__l').querySelectorAll('.modal__pp').length, total=dur;
-  txtItems().forEach(function(el,i){ var h=el.offsetHeight+4, d=(step||0)*Math.min(i,n+1); total=Math.max(total,dur+d);
+function txtOut(dur,step){ var total=dur;
+  txtItems().forEach(function(el,i){ var h=el.offsetHeight+4, d=(step||0)*Math.min(i,6); total=Math.max(total,dur+d);
     if(el.getAnimations)el.getAnimations().forEach(function(a){ try{ a.cancel(); }catch(e){} });
     manim(el,[{transform:'none',clipPath:'inset(-4px -8px -4px -8px)'},{transform:'translateY(-'+h+'px)',clipPath:'inset('+h+'px -8px -4px -8px)'}],{duration:dur,delay:d,easing:EZ_OUT_IN,fill:'forwards'}); });
   return total; }
@@ -423,9 +433,9 @@ function openModal(){
   manim(document.getElementById('modal-in'),[{filter:'blur(10px)',clipPath:'inset(50% round 180px)'},{filter:'blur(0px)',clipPath:'inset(0% round 27px)'}],{duration:380,easing:'ease-out'});
   manim(document.getElementById('modal-x'),[{transform:'scale(0)'},{transform:'none'}],{duration:700,delay:380,easing:EZ_OUT,fill:'backwards'});
   imgsSoft(300);
-  txtIn(420,800);
+  lineUp(); txtIn(420,800);
   txtItems().forEach(function(el){ el.style.visibility='visible'; void el.offsetHeight; el.style.visibility=''; });
-  vidSync(); modalSettle(420+TXT_GROUP*6+800+400);
+  vidSync(); modalSettle(420+txtTime(TXT_LINE)+800+400);
 }
 function closeModal(){
   if(!modalOpen)return; modalOpen=false; modalBusy=false; mcHide(); xmSet(0,0); fxSet(false); syncAddress();
@@ -444,21 +454,24 @@ function closeModal(){
   var a=manim(bg,[{opacity:1},{opacity:0}],{duration:450,easing:'ease',fill:'forwards'});
   if(a)a.onfinish=fin; else fin();
 }
+var pendingDir=0;   // направление, пока старый кейс ещё уезжает
 function stepCase(dir){
-  if(!modalOpen||modalBusy)return; modalBusy=true; fxSet(false); fx.V=0;
+  if(!modalOpen)return; fxSet(false); fx.V=0;
   var sw=document.getElementById('modal-sw'), H=modalR.clientHeight+40;
-  function swap(){
-    cancelModalAnims();
-    caseIdx=(caseIdx+dir+CASE_N)%CASE_N; applyCase(caseIdx); syncAddress();
+  function swap(d){
+    cancelModalAnims(); pendingDir=0;
+    caseIdx=((caseIdx+d)%CASE_N+CASE_N)%CASE_N; applyCase(caseIdx); lineUp(); syncAddress();
     scrollers.modal.reset(); scrollers.modal.refresh(); fxReset();
     if(mcur.classList.contains('on'))mcReplay();
-    var a=manim(sw,[{transform:'translateY('+H+'px)'},{transform:'none'}],{duration:620,easing:EZ_OUT});
-    txtIn(0,620); imgsSoft(60); vidSync(); modalSettle(TXT_GROUP*6+620+500);
+    var a=manim(sw,[{transform:'translateY('+H+'px)'},{transform:'none'}],{duration:500,easing:EZ_OUT});
+    txtIn(0,620,40); imgsSoft(60); vidSync(); modalSettle(txtTime(40)+620+500);
     if(a)a.onfinish=function(){ modalBusy=false; }; else modalBusy=false;
   }
-  var total=txtOut(240,60);
-  var o=manim(sw,[{transform:'none'},{transform:'translateY('+(-H)+'px)'}],{duration:260,delay:Math.max(0,total-260),easing:EZ_OUT_IN,fill:'forwards'});
-  if(o)o.onfinish=swap; else { swap(); modalBusy=false; }
+  if(modalBusy){ swap(pendingDir+dir); return; }   // нажали ещё раз во время перехода — сразу показываем следующий
+  modalBusy=true; pendingDir=dir;
+  var total=txtOut(180,12);
+  var o=manim(sw,[{transform:'none'},{transform:'translateY('+(-H)+'px)'}],{duration:200,delay:Math.max(0,total-200),easing:EZ_OUT_IN,fill:'forwards'});
+  if(o)o.onfinish=function(){ swap(pendingDir); }; else swap(dir);
 }
 (function(){
   var panel=document.getElementById('modal-panel'); modalR=document.getElementById('modal-r'); mcur=document.getElementById('mcur');
@@ -482,7 +495,7 @@ function stepCase(dir){
     var p=panel.getBoundingClientRect(); stepCase(e.clientX<p.left+p.width/2?-1:1); });
   modal.addEventListener('pointermove',mcMove); modal.addEventListener('pointerdown',mcMove);
   modal.addEventListener('pointerleave',mcLeave); document.documentElement.addEventListener('mouseleave',mcLeave);
-  window.addEventListener('resize',function(){ scrollers.modal.refresh(); });
+  window.addEventListener('resize',function(){ lineUp(); scrollers.modal.refresh(); });
 })();
 
 /* страницы кейсов: тон навигации по яркости картинки под ней (карта яркости считается один раз по загруженным изображениям) */
