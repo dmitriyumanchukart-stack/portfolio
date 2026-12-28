@@ -71,6 +71,7 @@ html.start-about .page--about{display:block!important}
 .about__title{margin:0 .0625rem;font-weight:800;font-size:2rem;line-height:2.25rem;letter-spacing:-.04em;text-transform:lowercase;color:var(--ink)}
 .avatar{position:relative;width:9.75rem;height:9.75rem;margin:4rem .0625rem 0;border-radius:50%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
   box-shadow:1.3125rem 1.5rem .8125rem 0 #b8b8b803,.75rem .875rem .6875rem 0 #b8b8b80d,.3125rem .375rem .5rem 0 #b8b8b817,.0625rem .125rem .25rem 0 #b8b8b81a}
+:root[data-theme="dark"] .avatar{box-shadow:none}
 .avatar__in{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#f0f0f0;isolation:isolate;transform:translateZ(0)}
 .avatar__in::after{content:"";position:absolute;inset:0;border-radius:50%;border:.125rem solid #fff;z-index:2;pointer-events:none}
 .about__photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;visibility:hidden;pointer-events:none;-webkit-user-drag:none}
