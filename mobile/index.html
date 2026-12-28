@@ -7,7 +7,8 @@
 <script>document.documentElement.className=location.hash==="#about"?"pre loading start-about":"pre loading";setTimeout(function(){var l=document.getElementById("loader");if(l)l.classList.add("is-done");document.documentElement.classList.remove("loading")},12000);</script>
 <meta name="theme-color" content="#E4E4E5">
 <meta name="color-scheme" content="light">
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<script>try{if(localStorage.getItem('theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');
+  document.querySelector('meta[name="theme-color"]').content='#1B1B1B';document.querySelector('meta[name="color-scheme"]').content='dark';}}catch(e){}</script>
 <title>Work — Dmitriy Umanchuk</title>
 <meta name="description" content="Giving ideas a form people can interact with">
 <link rel="icon" type="image/png" href="../shared/img/meta/favicon.png">
@@ -37,14 +38,14 @@ addEventListener('resize',f);f();})();</script>
 :root[data-theme="dark"] #loader .ld{color:#F2F2F2}
 :root[data-theme="dark"] #loader .ld__bar{background:rgba(255,255,255,.1)}
 html.loading,html.loading body{overflow:hidden}</style>
-<link rel="stylesheet" href="css/style.css?v=20261229a">
+<link rel="stylesheet" href="css/style.css?v=20261229b">
 </head>
 <body>
 <div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ld__row"><span>Loading</span><span id="ld-n">0%</span></div><i class="ld__bar"><b id="ld-b"></b></i></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 18 18"><path d="M13.5004 10.9312L13.5004 4.49303L7.06215 4.49303" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.49957 13.5L13.5004 4.49957" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
-<i id="bg-size" aria-hidden="true"></i>
+<i id="bg-size" aria-hidden="true"></i><i id="bg-small" aria-hidden="true"></i>
 <canvas class="bg" id="bg-light" aria-hidden="true"></canvas>
 <canvas class="bg" id="bg-dark" aria-hidden="true"></canvas>
 <main class="app" id="app" data-page="home">
@@ -185,7 +186,7 @@ html.loading,html.loading body{overflow:hidden}</style>
   </section>
 
 <div id="themering" aria-hidden="true"></div>
-<script src="js/background.js?v=20261229a"></script>
-<script src="js/main.js?v=20261229a"></script>
+<script src="js/background.js?v=20261229b"></script>
+<script src="js/main.js?v=20261229b"></script>
 </body>
 </html>

@@ -24,40 +24,12 @@ function sqPath(w,h,r,s){
   return o+'Z'; }
 function sqStatic(el,r){ var w=el.offsetWidth,h=el.offsetHeight; r*=U(); if(w&&h)el.style.clipPath="path('"+sqPath(w,h,[r,r,r,r])+"')"; }
 function sqWatch(el,r){ if(!el)return; sqStatic(el,r); if(window.ResizeObserver)new ResizeObserver(function(){ sqStatic(el,r); }).observe(el); }
-function Morph(el,fn){
-  el.classList.add('rest');
-  var m=0,v=0,t=0,run=false,last=0;
-  function draw(){ var w=el.offsetWidth,h=el.offsetHeight; if(w&&h)el.style.clipPath="path('"+fn(m,w,h)+"')"; }
-  function step(now){ var dt=Math.min((now-last)/1000,.033); last=now; var W=13, sub=Math.max(1,Math.ceil(dt*1000/4)), hs=dt/sub;
-    for(var i=0;i<sub;i++){ v+=(W*W*(t-m)-2*W*v)*hs; m+=v*hs; }
-    if(Math.abs(t-m)<.0005&&Math.abs(v)<.005){ m=t; v=0; run=false; if(!m)el.classList.add('rest'); draw(); return; }
-    draw(); requestAnimationFrame(step); }
-  if(window.ResizeObserver)new ResizeObserver(draw).observe(el);
-  draw();
-  return {set:function(x){ t=x; el.classList.remove('rest'); if(!run){ run=true; last=performance.now(); requestAnimationFrame(step); } }, draw:draw};
-}
-
 /* ================= МЕНЮ ================= */
 var menu=document.getElementById('menu'), head=document.getElementById('menu-btn');
-var menuM=Morph(menu,function(m,w,h){ var r=(20+12*Math.max(0,Math.min(1,m)))*U(), H=58*U(); return sqPath(w,H+(h-H)*m,[r,r,r,r]); });
 var stg=[].slice.call(menu.querySelectorAll('.stg'));
 stg.forEach(function(el,i){ el.style.setProperty('--d',(90+i*38)+'ms'); });
 var isOpen=false;
-function setMenu(v){ if(v===isOpen)return; isOpen=v; menu.classList.toggle('is-open',v); head.setAttribute('aria-expanded',String(v)); menuM.set(v?1:0); }
-/* «резиновая» реакция на тап по плашке */
-var rb={x:1,y:1,vx:0,vy:0,tx:1,ty:1,on:false,t:0};
-function rbTarget(down){ var k=isOpen?.35:1; rb.tx=down?1-.03*k:1; rb.ty=down?1-.07*k:1; rbRun(); }
-function rbRun(){ if(rb.on)return; rb.on=true; rb.t=performance.now(); requestAnimationFrame(rbStep); }
-function rbStep(now){
-  var dt=Math.min((now-rb.t)/1000,.033); rb.t=now;
-  var down=rb.tx<1, w=down?34:24, z=1, sub=Math.max(1,Math.ceil(dt*1000/4)), h=dt/sub;
-  for(var i=0;i<sub;i++){ rb.vx+=(w*w*(rb.tx-rb.x)-2*z*w*rb.vx)*h; rb.x+=rb.vx*h; rb.vy+=(w*w*(rb.ty-rb.y)-2*z*w*rb.vy)*h; rb.y+=rb.vy*h; }
-  if(Math.abs(rb.x-rb.tx)<.0004&&Math.abs(rb.y-rb.ty)<.0004&&Math.abs(rb.vx)<.01&&Math.abs(rb.vy)<.01&&rb.tx===1){ rb.x=rb.y=1; rb.vx=rb.vy=0; rb.on=false; menu.style.transform=''; return; }
-  menu.style.transform='scale('+rb.x.toFixed(4)+','+rb.y.toFixed(4)+')'; requestAnimationFrame(rbStep);
-}
-var rbDown=false;
-head.addEventListener('pointerdown',function(){ rbDown=true; rbTarget(true); });
-['pointerup','pointercancel','pointerleave'].forEach(function(ev){ head.addEventListener(ev,function(){ if(!rbDown)return; rbDown=false; rbTarget(false); }); });
+function setMenu(v){ if(v===isOpen)return; isOpen=v; menu.classList.toggle('is-open',v); head.setAttribute('aria-expanded',String(v)); }
 head.addEventListener('click',function(){ setMenu(!isOpen); });
 document.addEventListener('pointerdown',function(e){ if(isOpen&&!menu.contains(e.target))setMenu(false); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(caseOn)closeCase(); else setMenu(false); } });
@@ -228,7 +200,7 @@ cbg.addEventListener('click',closeCase);
 
 /* ================= ТЕМА: «жидкость» стекает сверху из-под плашки меню ================= */
 (function(){
-  var btn=document.getElementById('theme'), meta=document.querySelector('meta[name="theme-color"]'), ring=document.getElementById('themering'), app=document.getElementById('app'), busy=false;
+  var btn=document.getElementById('theme'), meta=document.querySelector('meta[name="theme-color"]'), scheme=document.querySelector('meta[name="color-scheme"]'), ring=document.getElementById('themering'), app=document.getElementById('app'), busy=false;
   var isDark=function(){ return root.getAttribute('data-theme')==='dark'; };
   /* шапка: своя тема, меняется сразу по клику и плавно */
   function head(dark){ menu.classList.toggle('th-dark',dark); menu.classList.toggle('th-light',!dark); btn.setAttribute('aria-pressed',String(dark)); }
@@ -236,7 +208,8 @@ cbg.addEventListener('click',closeCase);
   function apply(dark){
     if(dark)root.setAttribute('data-theme','dark'); else root.removeAttribute('data-theme');
     if(window.drawBg)window.drawBg(dark);
-    if(meta)meta.content=dark?'#1B1B1B':'#E4E4E5'; }
+    if(meta)meta.content=dark?'#1B1B1B':'#E4E4E5';
+    if(scheme)scheme.content=dark?'dark':'light'; }
   function save(dark){ try{ localStorage.setItem('theme',dark?'dark':'light'); }catch(e){} }
   head(isDark()); if(meta&&isDark())meta.content='#1B1B1B';
   /* копия видимого экрана в новой теме */
@@ -283,7 +256,7 @@ cbg.addEventListener('click',closeCase);
     if(busy)return; var dark=!isDark();
     head(dark); save(dark);
     if(reduce||!document.body.animate){ apply(dark); return; }
-    var shape=liquid(), c=makeCopy(dark), anims=[]; busy=true;
+    var shape=liquid(), c=makeCopy(dark), anims=[]; busy=true; ring.style.display='block';
     function follow(){ c.app.style.top=(-window.scrollY)+'px'; }
     /* копия повторяет появление карточек настоящей страницы: при прокрутке во время перехода не остаётся пустых мест */
     var real=[].slice.call(app.querySelectorAll('.ap')), twin=[].slice.call(c.app.querySelectorAll('.ap')), mr=0;
@@ -292,7 +265,7 @@ cbg.addEventListener('click',closeCase);
     function onSize(){ if(window.innerWidth!==W0)finish(); }   /* высота меняется, когда телефон прячет адресную строку, — это не повод обрывать переход */
     function finish(){ if(!busy)return; busy=false; apply(dark); cancelAnimationFrame(mr);
       window.removeEventListener('scroll',follow); window.removeEventListener('resize',onSize); menu.removeEventListener('click',nav,true);
-      anims.forEach(function(a){ a.cancel(); }); c.box.remove(); }
+      anims.forEach(function(a){ a.cancel(); }); ring.style.display=''; c.box.remove(); }
     function nav(e){ if(e.target.closest('a'))finish(); }   /* уходят на другую страницу — сразу завершаем */
     follow(); mirror(); window.addEventListener('scroll',follow,{passive:true}); window.addEventListener('resize',onSize); menu.addEventListener('click',nav,true);
     var o={duration:DUR,easing:'linear',fill:'both'};
@@ -340,7 +313,7 @@ function revealWords(el,opt){
         n.nodeValue.split(/(\s+)/).forEach(function(t){
           if(!t)return;
           if(/^\s+$/.test(t)){ f.appendChild(document.createTextNode(t)); return; }
-          var w=document.createElement('span'); w.className='rv-w'; w.textContent=t; w.style.cssText='display:inline-block;opacity:0'; words.push(w); f.appendChild(w); });
+          var w=document.createElement('span'); w.className='rv-w'; w.textContent=t; w.style.cssText='display:inline-block;padding:.25em .15em;margin:-.25em -.15em;opacity:0'; words.push(w); f.appendChild(w); });
         n.parentNode.replaceChild(f,n);
       } else if(n.nodeType===1&&n.tagName!=='BR')walk(n); });
   })(el);
@@ -366,11 +339,13 @@ function fontsReady(){ return (document.fonts&&document.fonts.ready)||Promise.re
 function menuIn(){ if(!reduce&&menu.animate){ var a=menu.animate([{opacity:0,transform:'translateY('+(-30*U())+'px)'},{opacity:1,transform:'translateY(0)'}],{duration:850,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'}); a.onfinish=function(){ menu.style.opacity=''; }; } menu.style.opacity=''; }
 
 /* --- карточки и блоки: аккуратно проявляются и подтягиваются снизу; то, что ниже экрана, — когда доскроллили --- */
-var gateOpen=false, gateR, gate=new Promise(function(r){ gateR=r; }), queue=[], qT=0, nextAt=0, GAP=420, holdBox=true;
+var gateOpen=false, gateR, gate=new Promise(function(r){ gateR=r; }), queue=[], qT=0, nextAt=0, GAP=320, holdBox=true;
 if(!reduce&&document.body.animate)root.classList.add('anim');
 function show(el,delay){
   el.classList.add('in'); if(reduce||!el.animate)return;
-  el.animate([{opacity:0,transform:'translateY('+36*U()+'px)'},{opacity:1,transform:'translateY(0)'}],{duration:900,delay:delay,easing:'cubic-bezier(.16,.8,.24,1)',fill:'backwards'}); }
+  /* прозрачность и подъём идут раздельно: сначала медленно «из ниоткуда», в конце мягкая остановка */
+  el.animate([{opacity:0},{opacity:1}],{duration:1300,delay:delay,easing:'cubic-bezier(.45,0,.55,1)',fill:'backwards'});
+  el.animate([{transform:'translateY('+64*U()+'px)'},{transform:'translateY(0)'}],{duration:1500,delay:delay,easing:'cubic-bezier(.25,.6,.25,1)',fill:'backwards'}); }
 function flush(){ qT=0;
   queue.sort(function(a,b){ return a.getBoundingClientRect().top-b.getBoundingClientRect().top; });
   var wait=[];
@@ -383,7 +358,7 @@ window.addEventListener('scroll',function(){ if(page==='about'&&seen.about&&wind
 var apEls=[].slice.call(document.querySelectorAll('.ap'));
 function watch(){
   if(!('IntersectionObserver' in window)){ apEls.forEach(function(e){ show(e,0); }); return; }
-  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ io.unobserve(e.target); queue.push(e.target); } }); if(queue.length&&!qT)qT=setTimeout(flush,30); },{rootMargin:'0px 0px -12% 0px'});
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ io.unobserve(e.target); queue.push(e.target); } }); if(queue.length&&!qT)qT=setTimeout(flush,30); },{rootMargin:'0px 0px -4% 0px'});
   apEls.forEach(function(e){ io.observe(e); }); }
 gate.then(fontsReady).then(watch);
 var seen={};
@@ -455,7 +430,7 @@ function openCaseAt(i){
   function ease(t){ return 1-Math.pow(1-t,2.2); }
   function imgsOk(){ return need.every(function(i){ return i.complete&&i.naturalWidth>0; }); }
   function finish(){
-    gateOpen=true; nextAt=performance.now()+650; gateR(); if(L)L.classList.add('is-done'); root.classList.remove('loading');
+    gateOpen=true; nextAt=performance.now()+650; gateR(); if(L){ L.classList.add('is-done'); setTimeout(function(){ L.style.display='none'; },700); } root.classList.remove('loading');
     setTimeout(function(){ menuIn(); startPage(page); },180);
     setTimeout(function(){ loadAbout(); loadPosters(); },900);
     loaderDone=true; if(pendingCase!==null){ var i=pendingCase; pendingCase=null; setTimeout(function(){ openCase(i); },500); }

@@ -21,14 +21,20 @@ function draw(dark){
   noise=noise||grain();
   cv.width=w; cv.height=h;
   var x=cv.getContext('2d',{alpha:false}), img=x.createImageData(w,h), out=img.data, G=grid(dark);
+  /* у верхнего и нижнего края экрана градиент плавно переходит в ровный цвет страницы: панели браузера закрашены им же, шва не видно.
+     Низ считается по малой высоте окна (панели браузера развёрнуты). */
+  var BASE=dark?[27,27,27]:[228,228,229], probe=document.getElementById('bg-small');
+  var sh=Math.round(((probe&&probe.offsetHeight)||window.innerHeight)*dpr), F=Math.round(130*(window.UI_K||1)*dpr), P=Math.round(8*dpr);
+  function fade(y){ var t=Math.min((y-P)/F,(sh-P-y)/F); t=t<0?0:t>1?1:t; return t*t*(3-2*t); }
   var k=Math.max(w/BW,h/BH), X=taps(w,BW,GW,1/k,(BW-w/k)/2), Y=taps(h,BH,GH,1/k,(BH-h/k)/2);
   var row=new Float32Array(GW*3), px,py,gx,j,c,o=0,r,g,b,n,gi,wt,s;
   for(py=0;py<h;py++){
     for(gx=0;gx<GW;gx++)for(c=0;c<3;c++){ s=0; for(j=0;j<4;j++)s+=G[(Y.I[py*4+j]*GW+gx)*3+c]*Y.W[py*4+j]; row[gx*3+c]=s; }
+    var m=fade(py);
     for(px=0;px<w;px++){
       r=0; g=0; b=0; for(j=0;j<4;j++){ gi=X.I[px*4+j]*3; wt=X.W[px*4+j]; r+=row[gi]*wt; g+=row[gi+1]*wt; b+=row[gi+2]*wt; }
       n=noise[(px+py*263+(py>>8)*97)&65535];
-      out[o]=r+n+.5|0; out[o+1]=g+n+.5|0; out[o+2]=b+n+.5|0; out[o+3]=255; o+=4;
+      out[o]=BASE[0]+(r+n-BASE[0])*m+.5|0; out[o+1]=BASE[1]+(g+n-BASE[1])*m+.5|0; out[o+2]=BASE[2]+(b+n-BASE[2])*m+.5|0; out[o+3]=255; o+=4;
     }
   }
   x.putImageData(img,0,0);
