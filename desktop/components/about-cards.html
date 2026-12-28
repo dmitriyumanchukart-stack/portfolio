@@ -98,8 +98,9 @@ function C(c){ return DARK?NIGHT[c]:(c==='label'?'#989898':c); }
 function cardBg(x,w,h,r){ if(DARK){ x.fillStyle='#202020'; x.fill(new Path2D(sqPath(w,h,[r,r,r,r]))); return; } x.fillStyle='rgba(244,244,244,.4)'; x.fill(new Path2D(sqPath(w,h,[r,r,r,r]))); x.save(); x.translate(.5,.5); x.strokeStyle='rgba(255,255,255,.37)'; x.lineWidth=1; x.stroke(new Path2D(sqPath(w-1,h-1,[r-.5,r-.5,r-.5,r-.5]))); x.restore(); }
 /* макет 1970:6950 (1280×832): колонка 513, отступ сверху 134, между карточками 32, радиус 40, поля 32 + 1px обводки */
 var CW=513, GAP=32, TOP=134, PAD=33;
-var DESC="I look for a clear image for every idea and build the interaction logic around it. And where the usual solution doesn't work, I experiment.";
-var JOBS=[['2026 - Now','Web3Eco AG',DESC],['2025','Warax Digital Limited',DESC],['2023','Freelance',DESC]];
+var JOBS=[['2026 - Now','Web3Eco AG','Worked on building an investor platform with 300+ active investors and developed its design system. Handled the brand design and the company website, and designed social media posts, presentations, advertising materials and booths for forums'],
+  ['2025','Warax Digital Limited','Architected a governance platform for token holders. Branded the product, created a distinctive visual identity and evolved it into a cohesive visual language for social media'],
+  ['2023','Freelance','Designed websites and other digital products. Created expressive visual content, including social media posts, presentations and vector illustrations in a consistent style']];
 var SKILLS=[['Interface design','Web design','Design systems'],['Mobile App Design','Social creatives','User flows']];
 var anchors=[].slice.call(document.querySelectorAll('.sr a'));
 var LINKS=anchors.map(function(a){ return {t:a.textContent.toLowerCase(), href:a.href, p:0, on:false, box:null}; });
