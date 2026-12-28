@@ -183,7 +183,8 @@ window.addEventListener('message',function(e){ var d=e.data; if(!d||e.source!==p
   if(d.type==='wheel')wheel(d.d);
   if(d.type==='key')key(d.k);
   if(d.type==='modal'){ modalOn=!!d.v; if(modalOn){ vel=0; tgt=pos; vwHide(); } }
-  kick(); });
+  kick();
+  if(d.paint&&d.type==='carousel-visible') requestAnimationFrame(function(){ requestAnimationFrame(function(){ parent.postMessage({type:'painted'},'*'); }); }); });
 document.addEventListener('visibilitychange',kick);
 
 function render(now){

@@ -189,7 +189,8 @@ window.addEventListener('message',function(e){ var d=e.data; if(!d||e.source!==p
   if(d.type==='about-visible'){ visible=!!d.v; if(visible){ tgt=pos=0; vel=0; mx=-1; hover(); last=performance.now(); layout(); } }
   if(d.type==='wheel')wheel(d.d);
   if(d.type==='key')key(d.k);
-  kick(); });
+  kick();
+  if(d.paint&&d.type==='about-visible') requestAnimationFrame(function(){ requestAnimationFrame(function(){ parent.postMessage({type:'painted'},'*'); }); }); });
 document.addEventListener('visibilitychange',kick);
 window.addEventListener('resize',layout);
 function render(now){

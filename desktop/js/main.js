@@ -117,6 +117,11 @@ window.__openCaseAt=function(i){
   },250); });
 };
 window.__closeCase=function(){ if(modalOpen)closeModal(); };
+/* после смены темы в скрытом блоке карточек может остаться старый кадр (зависит от браузера):
+   держим блок прозрачным, пока он не нарисует себя заново и не сообщит об этом */
+function unveil(fr){ clearTimeout(fr.__veil); fr.style.opacity=''; fr.style.transition=''; fr.__stale=false; }
+function veil(fr){ if(!fr.__stale)return false; clearTimeout(fr.__veil); fr.style.transition='none'; fr.style.opacity='0'; fr.__veil=setTimeout(function(){ unveil(fr); },400); return true; }
+window.addEventListener('message',function(e){ if(!e.data||e.data.type!=='painted')return; [carousel,aboutFr].forEach(function(fr){ if(e.source===fr.contentWindow&&fr.style.opacity==='0')unveil(fr); }); });
 function setPage(p){
   if(p===page)return;
   if(window.__introCancel)window.__introCancel();
@@ -124,14 +129,14 @@ function setPage(p){
   syncAddress();
   try{ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); window.focus(); }catch(e){}   // фокус — из iframe в страницу, чтобы работали Esc и стрелки
   if(p!=='home')post(carousel,{type:'carousel-visible',v:false});
-  post(aboutFr,{type:'about-visible',v:p==='about'});
+  post(aboutFr,{type:'about-visible',v:p==='about',paint:p==='about'&&veil(aboutFr)});
   [].forEach.call(document.querySelectorAll('#right .nav .tick-link'),function(a){ a.classList.toggle('is-active',a.getAttribute('data-go')===p); });
   if(scrollers[p])scrollers[p].reset();
   if(p==='home')setTone(homeTone.l,homeTone.r); else if(p==='about')setTone('dark','dark');
   swapSide('right',p,old);
   if(caseTone[p])caseTone[p](0,true);                                   // правая — сразу
   lockUnderPointer();
-  if(p==='home'){ post(carousel,{type:'carousel-visible',v:true}); if(window.__carIntro)window.__carIntro(); }
+  if(p==='home'){ post(carousel,{type:'carousel-visible',v:true,paint:veil(carousel)}); if(window.__carIntro)window.__carIntro(); }
   clearTimeout(leftT);
   PAGES.forEach(function(q){ layers(q,'left').forEach(function(l){ l.classList.remove('is-on'); }); });   // контент слева гаснет
   leftT=setTimeout(function(){
@@ -812,7 +817,7 @@ function revealWords(el,opt){
     if(dark)d.setAttribute('data-theme','dark'); else d.removeAttribute('data-theme');
     btn.setAttribute('aria-pressed',String(dark));
     if(dark&&window.darkBg)window.darkBg();
-    ['carousel','about-column'].forEach(function(id){ var f=document.getElementById(id); if(f&&f.contentWindow)f.contentWindow.postMessage({type:'theme',dark:dark},'*'); });
+    ['carousel','about-column'].forEach(function(id){ var f=document.getElementById(id); if(!f||!f.contentWindow)return; if(id!==(document.getElementById('app').dataset.page==='about'?'about-column':'carousel'))f.__stale=true; f.contentWindow.postMessage({type:'theme',dark:dark},'*'); });
     try{ localStorage.setItem('theme',dark?'dark':'light'); }catch(e){}
   }
   /* тёмный фон готовим заранее, пока курсор только подходит к кнопке: клик срабатывает без паузы */
