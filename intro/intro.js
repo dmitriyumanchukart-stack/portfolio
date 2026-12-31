@@ -53,7 +53,7 @@
       width = 606 * k; cx = W / 2 - 27 * k; cy = H / 2 - 69 * k; ty = H / 2 + 166 * k;
     }
     var u = width / OBJ.w;
-    var infoTop = Math.min(ty, H - el.info.offsetHeight - 12);   // на низких окнах текст не уезжает за край
+    var infoTop = Math.min(ty, H - el.info.offsetHeight - (portrait ? 93 : 12));   // в портрете снизу стоит логотип   // на низких окнах текст не уезжает за край
     cy = Math.min(cy, infoTop - 3 * u);                          // и приставка не наезжает на него
     L = { u: u, cx: cx, cy: cy, left: Math.max(0, cx - 6 * u) };
     el.stage.style.left = L.left + 'px';
@@ -68,6 +68,7 @@
       '<main class="intro">' +
       '<canvas class="intro__bg" id="bg-light" aria-hidden="true"></canvas><i class="intro__probe" id="bg-size"></i><i class="intro__probe intro__probe--small" id="bg-small"></i>' +
       '<div class="intro__stage"></div>' +
+      '<img class="intro__logo" src="intro/assets/logo.svg" width="70" height="86" alt="umanchuk.design">' +
       '<p class="intro__name" aria-label="Dmitry Umanchuk"><span></span></p>' +
       '<div class="intro__info">' +
       '<p class="intro__note" aria-label="' + NOTE + END + '"><span aria-hidden="true"></span><i aria-hidden="true">' + NOTE + '<br class="intro__br">' + END + '</i></p>' +
