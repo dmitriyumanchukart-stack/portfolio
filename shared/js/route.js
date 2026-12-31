@@ -25,6 +25,8 @@
   function tidy() {
     window.SITE_HASH = route; window.SITE_ROOT = base;
     if (!here || location.protocol === 'file:') return;
+    /* основной адрес для поисковиков: чистый, без desktop/ и mobile/ */
+    var c = document.createElement('link'); c.rel = 'canonical'; c.href = 'https://dimamadeit.com/' + route.slice(1); document.head.appendChild(c);
     var b = document.createElement('base'); b.href = location.href.split(/[?#]/)[0]; document.head.appendChild(b);
     try { history.replaceState(null, '', base + route.slice(1) + location.search); } catch (e) {}
   }

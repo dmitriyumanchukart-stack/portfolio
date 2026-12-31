@@ -12,8 +12,10 @@
     s.src = base + path; s.onload = ok || null; s.onerror = fail || null;
     document.head.appendChild(s);
   }
-  function enter() { script('shared/js/route.js?v=20261231d'); }
+  function enter() { script('shared/js/route.js?v=20261231g'); }
   if (location.protocol === 'file:' || /[?&]site=/.test(location.search)) { enter(); return; }
+  // поисковые роботы не нажимают «Visit site»: им сразу тот же сайт, без загрузочного экрана
+  if (/Googlebot|Google-InspectionTool|GoogleOther|bingbot|DuckDuckBot|Applebot/i.test(navigator.userAgent)) { enter(); return; }
 
   var OBJ = { w: 8.57, center: [-0.73, -0.75] };     // ширина и центр приставки в координатах 3D-сцены
   var want3d = (location.search.match(/[?&]3d=([01])/) || [])[1];
