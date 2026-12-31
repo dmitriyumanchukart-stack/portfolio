@@ -39,12 +39,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e4e4e5}
 .intro__dot{position:absolute;right:6px;top:6px;width:16px;height:16px;border-radius:50%;background:#92f25b;display:flex;align-items:center;justify-content:center}
 .intro__go svg{width:12px;height:12px;fill:none;stroke:#242424;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 .intro__go:focus-visible{outline:2px solid #242424;outline-offset:3px}
-/* логотип: по макету слева внизу, на телефоне внизу по центру */
+/* логотип: по макету слева внизу, на телефоне слева вверху; приставка пролетает поверх него */
 .intro__logo{position:absolute;left:40px;bottom:41px;width:70px;height:auto;pointer-events:none}
 /* телефон, по мобильному макету */
 @media (max-width:900px) and (orientation:portrait){
   .intro__info{width:238px;gap:27px}
-  .intro__logo{left:50%;bottom:32px;width:40px;transform:translateX(-50%)}
+  .intro__logo{left:14px;top:14px;bottom:auto;width:40px}
   .intro__go{width:44px;height:44px;font-size:14px;line-height:14px}
   .intro__go.is-open{width:238px}
   .intro__mask{left:24px;top:15px}
