@@ -93,9 +93,11 @@ function hide(p,side){ layers(p,side).forEach(function(l){ l.classList.remove('i
 function swapSide(side,p,old){ hide(old,side); show(p,side); }
 /* название вкладки и адрес: Work / About / открытый кейс */
 var BRAND=' — Dmitry Umanchuk', HOME_TITLE='Dmitry Umanchuk — Product Designer', SLUGS=['fastforest','polygate','norven'];
+/* название вкладки открытого кейса: первое предложение его описания */
+function caseTitle(i){ return (I18N.lang==='ru'?I18N.cases[i]:MODAL_CASES[i].d).split(/\.\s|\n/)[0]; }
 function syncAddress(){
   var hash=modalOpen?'#'+SLUGS[caseIdx]:(page==='about'?'#about':'');
-  document.title=modalOpen?MODAL_CASES[caseIdx].t+BRAND:(page==='about'?I18N.t('about')+BRAND:HOME_TITLE);
+  document.title=modalOpen?caseTitle(caseIdx):(page==='about'?I18N.t('about')+BRAND:HOME_TITLE);
   try{ history.replaceState(null,'',location.protocol==='file:'?(hash||location.pathname+location.search):window.SITE_ROOT+hash.slice(1)+location.search); }catch(e){}
 }
 /* картинки кейсов грузятся после первого экрана (или сразу, если кейс открыли раньше) */
