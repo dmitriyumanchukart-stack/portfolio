@@ -1,4 +1,4 @@
-# Dmitriy Umanchuk — Portfolio
+# Dmitriy Umanchuk - Portfolio
 
 Статический сайт (HTML/CSS/JS). Сборка и зависимости не нужны.
 
@@ -17,9 +17,9 @@ mobile/                  версия для телефонов, планшет�
   index.html, css/style.css
   js/main.js, js/background.js
   assets/                img/about, img/cases/<кейс> (cover + NN), video/<кейс>
-shared/                  общее: js/route.js, fonts/, audio/, img/ (meta/ — значок и превью ссылки), video/
+shared/                  общее: js/route.js, fonts/, audio/, img/ (meta/ - значок и превью ссылки), video/
 ```
-NN в именах файлов кейса — место картинки или видео в галерее.
+NN в именах файлов кейса - место картинки или видео в галерее.
 
 ## Размеры
 - Desktop растягивается пропорционально макету 1280×832, включая окно кейса.

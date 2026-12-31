@@ -1,5 +1,6 @@
 /* Загрузочный экран на корневой странице, при каждой загрузке и перезагрузке сайта:
-   имя печатается → сверху падает приставка, имя уходит вниз → Loading... (скачивается сайт) → кнопка Visit site.
+   имя печатается → имя падает вниз → следом сверху падает приставка →
+   сразу печатается текст и круглая кнопка выкатывается в Visit site (сайт в это время скачивается).
    Если с 3D что-то не так (слабый телефон, ошибка, долгая загрузка, тормоза): только имя и сразу сайт.
    Проверка: ?3d=1 показать приставку всё равно, ?3d=0 пройти как слабый телефон. */
 (function () {
@@ -22,6 +23,8 @@
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var L = {}, el = {}, loader = null, leaving = false, bgAsked = false;
+  var NOTE = 'By clicking the button, you confirm your consent to explore my projects and get to know me better. The Back button won\u2019t save you. ', END = 'Good luck!';
+  var LABEL = 'Visit site';
 
   // та же развилка, что в shared/js/route.js: какая версия сайта откроется
   function side() {
@@ -44,17 +47,19 @@
     var W = innerWidth, H = innerHeight, portrait = W <= 900 && H >= W, k, width, cx, cy, ty;
     if (portrait) {
       width = Math.min(W * 0.74, H * 0.45, 560);
-      cx = W / 2; cy = H / 2 - 84 * H / 844; ty = Math.min(H * 760 / 844, H - 48);
+      cx = W / 2; cy = H / 2 - 84 * H / 844; ty = H * 548 / 844;
     } else {
       k = Math.max(0.45, Math.min(W / 1280, H / 832, 1.6));
-      width = 606 * k; cx = W / 2 - 27 * k; cy = H / 2 - 69 * k; ty = H / 2 + 200 * k;
+      width = 606 * k; cx = W / 2 - 27 * k; cy = H / 2 - 69 * k; ty = H / 2 + 166 * k;
     }
     var u = width / OBJ.w;
+    var infoTop = Math.min(ty, H - el.info.offsetHeight - 12);   // на низких окнах текст не уезжает за край
+    cy = Math.min(cy, infoTop - 3 * u);                          // и приставка не наезжает на него
     L = { u: u, cx: cx, cy: cy, left: Math.max(0, cx - 6 * u) };
     el.stage.style.left = L.left + 'px';
     el.stage.style.width = Math.min(W, cx + 7 * u) - L.left + 'px';
     el.stage.style.height = Math.min(H, cy + 5.5 * u) + 'px';
-    el.status.style.top = el.go.style.top = ty + 'px';
+    el.info.style.top = infoTop + 'px';
     background();
   }
 
@@ -64,12 +69,14 @@
       '<canvas class="intro__bg" id="bg-light" aria-hidden="true"></canvas><i class="intro__probe" id="bg-size"></i><i class="intro__probe intro__probe--small" id="bg-small"></i>' +
       '<div class="intro__stage"></div>' +
       '<p class="intro__name" aria-label="Dmitry Umanchuk"><span></span></p>' +
-      '<p class="intro__status" role="status">Loading<i>.</i><i>.</i><i>.</i></p>' +
-      '<button class="intro__go" type="button" disabled aria-label="Visit site"><span class="intro__mask"><span class="intro__roll"><span>Visit site</span><span aria-hidden="true">Visit site</span></span></span>' +
+      '<div class="intro__info">' +
+      '<p class="intro__note" aria-label="' + NOTE + END + '"><span aria-hidden="true"></span><i aria-hidden="true">' + NOTE + '<br class="intro__br">' + END + '</i></p>' +
+      '<button class="intro__go" type="button" disabled aria-label="' + LABEL + '"><span class="intro__mask"><span class="intro__roll"><span></span><span aria-hidden="true"></span></span></span>' +
       '<span class="intro__dot"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M6.5 2.5L10 6 6.5 9.5"/></svg></span></button>' +
+      '</div>' +
       '</main>';
     var q = function (s) { return document.querySelector(s); };
-    el = { main: q('.intro'), stage: q('.intro__stage'), name: q('.intro__name'), text: q('.intro__name span'), status: q('.intro__status'), go: q('.intro__go') };
+    el = { main: q('.intro'), stage: q('.intro__stage'), name: q('.intro__name'), text: q('.intro__name span'), info: q('.intro__info'), note: q('.intro__note span'), rest: q('.intro__note i'), go: q('.intro__go'), labels: document.querySelectorAll('.intro__roll>span'), dot: q('.intro__dot') };
     el.go.addEventListener('click', function () { leave(180); });
     // «резинка» при нажатии (на телефоне :active без этого не срабатывает)
     el.go.addEventListener('pointerdown', function () { el.go.classList.add('is-press'); });
@@ -84,8 +91,50 @@
     return new Promise(function (done) {
       (function next() {
         el.text.textContent = text.slice(0, ++i);
-        if (i < text.length) setTimeout(next, 75); else done();
+        if (i < text.length) setTimeout(next, 70); else done();
       })();
+    });
+  }
+
+  // ровный ход по кадрам: step получает долю от 0 до 1
+  function tween(ms, step) {
+    if (reduced) { step(1); return Promise.resolve(); }
+    return new Promise(function (done) {
+      var t0 = performance.now();
+      requestAnimationFrame(function next(now) {
+        var t = Math.min(1, Math.max(0, (now - t0) / ms));
+        step(t);
+        if (t < 1 && !leaving) requestAnimationFrame(next); else done();
+      });
+    });
+  }
+
+  // текст под приставкой: ещё не напечатанное стоит на месте невидимым, строки не прыгают
+  function typeNote() {
+    var all = NOTE + END;
+    el.info.classList.add('is-in');
+    return tween(2200, function (t) {
+      var n = Math.round(all.length * t);
+      el.note.innerHTML = n > NOTE.length ? NOTE + '<br class="intro__br">' + all.slice(NOTE.length, n) : all.slice(0, n);
+      el.rest.innerHTML = n < NOTE.length ? NOTE.slice(n) + '<br class="intro__br">' + END : (n === NOTE.length ? '<br class="intro__br">' : '') + all.slice(n);
+    });
+  }
+
+  // кнопка: кружок со стрелкой → резко катится вперёд, растягиваясь, и по пути печатается надпись
+  function rollButton() {
+    el.go.disabled = false;
+    el.go.classList.add('is-in');
+    return wait(reduced ? 0 : 180).then(function () {
+      var from = el.go.offsetWidth;
+      el.go.classList.add('is-open');
+      var to = el.go.offsetWidth;                 // итоговая ширина задана в стилях
+      return tween(560, function (t) {
+        var k = t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;   // медленный старт, резкий бросок, мягкий упор
+        el.go.style.width = t < 1 ? from + (to - from) * k + 'px' : '';
+        el.dot.style.transform = t < 1 ? 'rotate(' + 720 * k + 'deg)' : '';
+        var text = LABEL.slice(0, Math.round(LABEL.length * k));
+        el.labels[0].textContent = el.labels[1].textContent = text;
+      });
     });
   }
 
@@ -132,10 +181,9 @@
     if (peek) { el.stage.style.transform = 'translateY(' + -(peek + 20) + 'px)'; el.stage.offsetWidth; el.stage.classList.add('is-moving'); }
     el.stage.classList.add('is-in'); el.stage.style.transform = '';
     loader.start();
-    el.name.classList.add('is-out');
   }
 
-  // пока крутится Loading, заранее скачиваем страницу сайта, её стили, скрипты и картинки
+  // пока виден экран, заранее скачиваем страницу сайта, её стили, скрипты и картинки
   function preload(report) {
     var page = base + side() + '/';
     return fetch(page + 'index.html').then(function (r) { return r.text(); }).then(function (html) {
@@ -162,20 +210,21 @@
   }
 
   function show3d() {
-    drop();
-    return wait(reduced ? 200 : 900)
-      .then(function () {
-        if (leaving) return;
-        el.status.classList.add('is-in');
-        var site = preload(function (p) { if (loader) loader.setProgress(p); });
-        return Promise.all([Promise.race([site, wait(9000)]), wait(2600)])
-          .then(function () {
-            if (leaving) return;
-            loader.setProgress(1);
-            el.status.classList.remove('is-in');
-            return wait(250).then(function () { if (!leaving) { el.go.disabled = false; el.go.classList.add('is-in'); } });
-          });
-      });
+    // сначала уходит имя, и только потом сверху падает приставка: они не пересекаются
+    layout();                       // шрифт уже загружен: высота текста точная
+    el.name.classList.add('is-out');
+    return wait(reduced ? 0 : 500).then(function () {
+      if (leaving) return;
+      drop();
+      return wait(reduced ? 0 : 560);
+    }).then(function () {
+      if (leaving) return;
+      // ход загрузки сайта виден на экране самой приставки
+      var shown = function (p) { if (loader) loader.setProgress(p); };
+      Promise.race([preload(shown), wait(9000)]).then(function () { shown(1); });
+      typeNote();
+      return rollButton();
+    });
   }
 
   function run() {
@@ -184,7 +233,7 @@
     var ready = load3d();
     Promise.race([font, wait(1200)])
       .then(function () { return type('Dmitry Umanchuk'); })
-      .then(function () { return wait(450); })
+      .then(function () { return wait(250); })
       .then(function () { return Promise.race([ready, wait(8000).then(function () { return false; })]); })
       .then(function (ok) { return ok && !leaving ? show3d() : leave(0); })
       .catch(function () { leave(0); });
