@@ -137,6 +137,12 @@ html.start-about .page--about{display:block!important}
 .cbt--theme .i-m{opacity:0;transform:rotate(-90deg) scale(.3)}
 .menu.th-dark .cbt--theme .i-s{opacity:0;transform:rotate(120deg) scale(.3)}
 .menu.th-dark .cbt--theme .i-m{opacity:1;transform:none}
+/* язык переключается так же, как солнце с луной: старая надпись уходит, крутясь, новая выпрыгивает на её место */
+.cbt--lang span{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;transition:transform .7s cubic-bezier(.34,1.4,.5,1),opacity .35s ease}
+.cbt--lang .l-ru{opacity:0;transform:rotate(-90deg) scale(.3)}
+.cbt--lang.is-ru .l-en{opacity:0;transform:rotate(120deg) scale(.3)}
+.cbt--lang.is-ru .l-ru{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.cbt--lang span{transition:none}}
 
 /* ---------- КЕЙС ---------- */
 .case{position:fixed;inset:0;z-index:40;visibility:hidden;pointer-events:none}
@@ -190,5 +196,5 @@ html.anim .hero__t:not(.go),html.anim .hero__d:not(.go),html.anim .about__title:
 .themecopy>.app{position:absolute;left:0;width:100%}
 #themering{display:none;position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:21;pointer-events:none;background:rgba(255,255,255,.55);clip-path:inset(0 0 100% 0)}
 /* смена языка: текст мягко гаснет и проявляется */
-.lang-fade :is(.hero,.card__tx,.card__m,.about__title,.about__info,.box>:not(.ring),.menu__label,.menu__close,.menu__links span:not(.mdot),.menu__cta>*,.cbt--lang){transition:opacity .18s ease!important}
-.lang-out :is(.hero,.card__tx,.card__m,.about__title,.about__info,.box>:not(.ring),.menu__label,.menu__close,.menu__links span:not(.mdot),.menu__cta>*,.cbt--lang){opacity:0!important}
+.lang-fade :is(.hero,.card__tx,.card__m,.about__title,.about__info,.box>:not(.ring),.menu__label,.menu__close,.menu__links span:not(.mdot),.menu__cta>*){transition:opacity .18s ease!important}
+.lang-out :is(.hero,.card__tx,.card__m,.about__title,.about__info,.box>:not(.ring),.menu__label,.menu__close,.menu__links span:not(.mdot),.menu__cta>*){opacity:0!important}

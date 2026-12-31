@@ -88,9 +88,11 @@ window.addEventListener('resize',drawRings); drawRings();
 /* ================= ЯЗЫК: кнопка показывает текущий, по нажатию меняется ================= */
 (function(){
   var btn=document.getElementById('lang'); if(!btn)return;
-  function paint(){ btn.textContent=I18N.lang.toUpperCase(); var lb=document.getElementById('menu-label'); if(lb)lb.textContent=I18N.t(page==='about'?'about':'work').toLowerCase(); }
+  function flip(){ btn.classList.toggle('is-ru',I18N.lang==='ru'); }
+  function paint(){ flip(); var lb=document.getElementById('menu-label'); if(lb)lb.textContent=I18N.t(page==='about'?'about':'work').toLowerCase(); }
   paint();
-  btn.addEventListener('click',function(){ I18N.swap(I18N.lang==='ru'?'en':'ru',function(){ paint(); syncAddress(); }); });
+  /* значок на кнопке крутится сразу по нажатию, остальной текст меняется следом */
+  btn.addEventListener('click',function(){ I18N.swap(I18N.lang==='ru'?'en':'ru',function(){ paint(); syncAddress(); }); flip(); });
 })();
 
 /* ================= КЕЙС: анимации один в один как в референсе 6g-studio ================= */
