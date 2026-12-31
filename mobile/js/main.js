@@ -303,7 +303,7 @@ cbg.addEventListener('click',closeCase);
   function draw(now){ var t=now/1000;
     for(var i=0;i<6;i++){ var osc=.5-.5*Math.cos(t*6.2832/PER[i]+i*1.7), h=(MIN+((HA[i]+(HB[i]-HA[i])*osc*am)-MIN)*e)*U(); bars[i].style.height=h+'px'; bars[i].style.marginTop=(-h/2)+'px'; } }
   function frame(now){ var dt=Math.min((now-last)/1000,.05)||.016; last=now;
-    e+=(tE-e)*(1-Math.exp(-dt*5)); am+=(tA-am)*(1-Math.exp(-dt*5));
+    e+=(tE-e)*(1-Math.exp(-dt*12)); am+=(tA-am)*(1-Math.exp(-dt*8));
     if(Math.abs(tE-e)<.002)e=tE; if(Math.abs(tA-am)<.002)am=tA;
     draw(now); raf=(e!==tE||am!==tA||tA>0)?requestAnimationFrame(frame):0; }
   function kick(){ if(!raf){ last=performance.now(); raf=requestAnimationFrame(frame); } }
@@ -312,10 +312,13 @@ cbg.addEventListener('click',closeCase);
     snd.setAttribute('aria-pressed',playing?'true':'false'); snd.setAttribute('aria-label',I18N.t(playing?'sndOn':'sndOff'));
     tE=playing?1:0; tA=playing?1:0;
     if(reduce){ e=tE; am=0; draw(performance.now()); return; } kick(); }
-  ['playing','pause','ended','error'].forEach(function(ev){ audio.addEventListener(ev,paint); });
+  ['play','playing','pause','ended','error'].forEach(function(ev){ audio.addEventListener(ev,paint); });
   snd.addEventListener('click',function(){
     if(audio.paused||audio.ended){ audio.preload='auto'; var p=audio.play(); if(p&&p.catch)p.catch(function(){ paint(); }); }
-    else audio.pause(); });
+    else audio.pause();
+    /* реакция сразу по нажатию, не дожидаясь загрузки трека */
+    paint(); var w=snd.querySelector('.mwave');
+    if(!reduce&&w.animate)w.animate([{transform:'rotate(-90deg) scale(.3)'},{transform:'none'}],{duration:700,easing:'cubic-bezier(.34,1.4,.5,1)'}); });
   draw(performance.now());
 })();
 
