@@ -14,9 +14,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e4e4e5}
 .intro__stage{position:absolute;top:0;visibility:hidden;-webkit-tap-highlight-color:transparent}
 .intro__stage.is-in{visibility:visible}
 .intro__stage.is-moving{transition:transform .6s cubic-bezier(.5,0,.75,0)}
-.intro__name{position:absolute;left:0;right:0;top:50%;margin:-9px 0 0;text-align:center;font-size:14px;line-height:18px;color:#6a6a6a;white-space:nowrap;pointer-events:none;
-  transition:transform .48s cubic-bezier(.45,0,.8,.55),opacity .14s linear .34s}   /* имя падает раньше приставки */
-.intro__name.is-out{transform:translateY(55vh);opacity:0}
+/* маленький тёмный лоадер посередине: пока грузится 3D или когда приставки нет */
+.intro__spin{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;box-sizing:border-box;border:2px solid rgba(36,36,36,.16);border-top-color:#242424;border-radius:50%;
+  opacity:0;transition:opacity .2s ease;animation:intro-spin .7s linear infinite;pointer-events:none}
+.intro__spin.is-on{opacity:1}
+@keyframes intro-spin{to{transform:rotate(360deg)}}
 /* текст и кнопка под приставкой, по макету: колонка 259 (телефон 238) по центру */
 .intro__info{position:absolute;left:50%;width:259px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:24px;visibility:hidden}
 .intro__info.is-in{visibility:visible}
@@ -43,7 +45,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e4e4e5}
 @media (max-width:900px) and (orientation:portrait){
   .intro__info{width:238px;gap:27px}
   .intro__logo{left:50%;bottom:32px;width:40px;transform:translateX(-50%)}
-  .intro__name.is-out{transform:translateY(calc(50vh - 100px));transform:translateY(calc(50svh - 100px))}   /* имя не долетает до логотипа */
   .intro__go{width:44px;height:44px;font-size:14px;line-height:14px}
   .intro__go.is-open{width:238px}
   .intro__mask{left:24px;top:15px}
@@ -51,6 +52,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e4e4e5}
   .intro__dot{right:8px;top:8px;width:28px;height:28px}
   .intro__go svg{width:20px;height:20px;stroke-width:.8}
 }
-@media (prefers-reduced-motion:reduce){.intro__name.is-out{transform:none;transition:none}.intro__go{transition:none}}
+@media (prefers-reduced-motion:reduce){.intro__go{transition:none}}
 .intro__br{display:none}
 @media (max-width:900px) and (orientation:portrait){.intro__br{display:inline}}
