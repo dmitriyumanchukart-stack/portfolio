@@ -430,14 +430,13 @@ function openCaseAt(i){
 
 /* ================= ЗАГРУЗОЧНЫЙ ЭКРАН (как на десктопе): ждём шрифты и картинки первой страницы, затем плавный выход и старт анимаций ================= */
 (function(){
-  var L=document.getElementById('loader'), n=document.getElementById('ld-n'), b=document.getElementById('ld-b');
+  var L=document.getElementById('loader');
   var first=location.hash==='#about'?'about':'home';
   var need=first==='about'?[document.getElementById('about-photo')]:[].slice.call(document.querySelectorAll('#list .card__img img'));
   need=need.filter(Boolean);
   if(first==='about')loadAbout();
-  var t0=performance.now(), MIN=2000, MAX=8000, fonts=false, shown=0, last=t0, done=false;
+  var t0=performance.now(), MIN=150, MAX=8000, fonts=false;
   fontsReady().then(function(){ fonts=true; });
-  function ease(t){ return 1-Math.pow(1-t,2.2); }
   function imgsOk(){ return need.every(function(i){ return i.complete&&i.naturalWidth>0; }); }
   function finish(){
     gateOpen=true; nextAt=performance.now()+650; gateR(); if(L){ L.classList.add('is-done'); setTimeout(function(){ L.style.display='none'; },700); } root.classList.remove('loading');
@@ -446,11 +445,8 @@ function openCaseAt(i){
     loaderDone=true; if(pendingCase!==null){ var i=pendingCase; pendingCase=null; setTimeout(function(){ openCase(i); },500); }
   }
   function tick(now){
-    if(done)return; var el=now-t0, dt=Math.min(now-last,50)/1000; last=now;
-    var ok=(fonts&&imgsOk())||el>MAX, cap=ok?1:.9, target=Math.min(ease(Math.min(el/MIN,1)),cap);
-    shown+=(target-shown)*(1-Math.exp(-dt*9)); if(target-shown<.001)shown=target;
-    if(n)n.textContent=Math.round(shown*100)+'%'; if(b)b.style.transform='scaleX('+shown+')';
-    if(ok&&el>=MIN&&shown>=.999){ done=true; finish(); return; }
+    var el=now-t0;
+    if(((fonts&&imgsOk())||el>MAX)&&el>=MIN){ finish(); return; }
     requestAnimationFrame(tick); }
   if(!L){ finish(); return; }
   menu.style.opacity='0';

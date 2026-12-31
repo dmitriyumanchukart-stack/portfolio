@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../shared/js/route.js?v=20261229i"></script>
+<script src="../shared/js/route.js?v=20261231c"></script>
 <script>document.documentElement.className=location.hash==="#about"?"pre loading start-about":"pre loading";setTimeout(function(){var l=document.getElementById("loader");if(l)l.classList.add("is-done");document.documentElement.classList.remove("loading")},12000);</script>
 <meta name="theme-color" content="#E4E4E5">
 <meta name="color-scheme" content="light">
@@ -27,21 +27,16 @@
   var k=!phone&&w>=600&&innerHeight>w?Math.min(w/390,1.5):1;
   window.UI_K=k;document.documentElement.style.fontSize=k===1?'':16*k+'px';}
 addEventListener('resize',f);f();})();</script>
-<style id="loader-css">#loader{position:fixed;inset:0;z-index:100;background:#E4E4E5;display:flex;align-items:center;justify-content:center;font-family:"Manrope",system-ui,sans-serif;transition:opacity .6s ease,visibility 0s linear .6s}
+<style id="loader-css">#loader{position:fixed;inset:0;z-index:100;background:#E4E4E5;transition:opacity .6s ease,visibility 0s linear .6s}
 #loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
-#loader .ld{width:10.5rem;color:#242424}
-#loader .ld__row{display:flex;justify-content:space-between;font-size:.75rem;line-height:1rem;letter-spacing:-.0075rem;margin-bottom:.75rem}
-#loader .ld__row span:last-child{font-variant-numeric:tabular-nums;color:#989898}
-#loader .ld__bar{display:block;height:.125rem;border-radius:.125rem;background:rgba(17,12,10,.1);overflow:hidden}
-#loader .ld__bar b{display:block;height:100%;width:100%;background:currentColor;transform:scaleX(0);transform-origin:left}
 :root[data-theme="dark"],:root[data-theme="dark"] body,:root[data-theme="dark"] #loader{background:#1B1B1B}
-:root[data-theme="dark"] #loader .ld{color:#F2F2F2}
-:root[data-theme="dark"] #loader .ld__bar{background:rgba(255,255,255,.1)}
 html.loading,html.loading body{overflow:hidden}</style>
 <link rel="stylesheet" href="css/style.css?v=20261229i">
+<script>try{if(sessionStorage.getItem('introEnter')){sessionStorage.removeItem('introEnter');document.documentElement.setAttribute('data-from-intro','')}}catch(e){}</script>
+<style>:root[data-from-intro] #loader#loader{background:#E4E4E5}</style>
 </head>
 <body>
-<div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ld__row"><span>Loading</span><span id="ld-n">0%</span></div><i class="ld__bar"><b id="ld-b"></b></i></div></div>
+<div id="loader" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 18 18"><path d="M13.5004 10.9312L13.5004 4.49303L7.06215 4.49303" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.49957 13.5L13.5004 4.49957" fill="none" stroke="currentColor" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
@@ -188,6 +183,6 @@ html.loading,html.loading body{overflow:hidden}</style>
 <div id="themering" aria-hidden="true"></div>
 <script src="../shared/js/i18n.js?v=20261229i"></script>
 <script src="js/background.js?v=20261229i"></script>
-<script src="js/main.js?v=20261229i"></script>
+<script src="js/main.js?v=20261231b"></script>
 </body>
 </html>

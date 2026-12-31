@@ -20,6 +20,10 @@
      Переключение работает с корня проекта (index.html) и на хостинге (https). */
   if (location.protocol === 'file:' && here) return;
 
+  /* Перезагрузка страницы сайта тоже начинается с загрузочного экрана (он на корневой странице). */
+  var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (here && nav && nav.type === 'reload') { location.replace(base + location.search + location.hash); return; }
+
   /* Ручной выбор версии для проверки в браузере: открыть ...?site=mobile (или desktop).
      Запоминается на вкладку; ?site=auto возвращает автоматический выбор по ширине. */
   var q = (location.search.match(/[?&]site=(mobile|desktop|auto)/) || [])[1], forced = '';
