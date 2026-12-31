@@ -37,12 +37,16 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(caseOn
 /* ================= СТРАНИЦЫ: Work / About, без переходов ================= */
 var page='home';
 I18N.apply();   // сохранённый русский — до того, как анимации разберут текст на буквы
-if(window.SITE_HASH==='#about')document.title=I18N.t('about')+' — Dmitry Umanchuk';
+if(window.SITE_HASH==='#about')document.title=I18N.t('about')+' - Dmitry Umanchuk';
 function layer(p){ return document.querySelector('.page[data-layer="'+p+'"]'); }
 /* название вкладки и адрес: Work / About / открытый кейс */
-var BRAND=' — Dmitry Umanchuk', HOME_TITLE='Dmitry Umanchuk — Product Designer', SLUGS=['fastforest','polygate','norven'];
+var BRAND=' - Dmitry Umanchuk', HOME_TITLE='Dmitry Umanchuk - Portfolio', SLUGS=['fastforest','polygate','norven'];
 /* название вкладки открытого кейса: первое предложение его описания */
-function caseTitle(i){ return (I18N.lang==='ru'?I18N.cases[i]:CASES[i].d).split(/\.\s|\n/)[0]; }
+/* вкладка открытого кейса: название - коротко о нём | имя; порядок как у кейсов */
+var CASE_NAMES=['FastForest','PolyGate.AI','Norven'];
+var CASE_TITLES={en:['Asset acquisition and management platform', 'AI agents platform for Polymarket', 'Finance tracker with an AI assistant'],
+  ru:['Платформа управления активами','Платформа ИИ-агентов для Polymarket','Учёт финансов с ИИ-помощником']};
+function caseTitle(i){ return CASE_NAMES[i]+' - '+CASE_TITLES[I18N.lang==='ru'?'ru':'en'][i]+' | Dmitry Umanchuk'; }
 function syncAddress(){
   var hash=caseOn?'#'+SLUGS[idx]:(page==='about'?'#about':'');
   document.title=caseOn?caseTitle(idx):(page==='about'?I18N.t('about')+BRAND:HOME_TITLE);
