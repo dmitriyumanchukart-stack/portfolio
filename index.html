@@ -16,7 +16,39 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://dmitriyumanchukart-stack.github.io/portfolio/shared/img/meta/share.png">
-<script src="shared/js/route.js?v=20261229i"></script>
+<meta name="theme-color" content="#e4e4e5">
+<style>
+@font-face{font-family:"JetBrains Mono";src:url("shared/fonts/JetBrainsMono-Variable.woff") format("woff");font-weight:100 800;font-display:swap}
+html,body{margin:0;height:100%;overflow:hidden;background:#e4e4e5}
+.intro{position:fixed;inset:0;font-family:"JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:-.04em;
+  background:url(desktop/assets/img/backgrounds/home-light.webp) center/cover no-repeat;transition:opacity .35s ease}
+@media (max-width:900px) and (orientation:portrait){.intro{background-position:right center}}
+.intro.is-leaving{opacity:0}
+.intro__stage{position:absolute;top:0;visibility:hidden;-webkit-tap-highlight-color:transparent}
+.intro__stage.is-in{visibility:visible}
+.intro__stage.is-moving{transition:transform .6s cubic-bezier(.5,0,.75,0)}
+.intro__name,.intro__status{position:absolute;left:0;right:0;margin:-8px 0 0;text-align:center;font-size:16px;line-height:16px;color:#6a6a6a;pointer-events:none}
+.intro__name{top:50%;white-space:nowrap;transition:transform .7s cubic-bezier(.55,0,.85,.35),opacity .6s ease .05s}
+.intro__name.is-out{transform:translateY(55vh);opacity:0}
+.intro__status{opacity:0;transition:opacity .4s ease}
+.intro__status.is-in{opacity:1}
+.intro__status i{font-style:normal;animation:dot 1.2s infinite both}
+.intro__status i:nth-child(2){animation-delay:.2s}.intro__status i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:0}30%,60%{opacity:1}}
+.intro__go{position:absolute;left:50%;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 13px;border:0;border-radius:73px;background:#242424;color:#fff;
+  font:400 12px/16px "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  opacity:0;visibility:hidden;transform:translate(-50%,calc(-50% + 6px));transition:opacity .5s ease,transform .5s ease}
+.intro__go.is-in{opacity:1;visibility:visible;transform:translate(-50%,-50%)}
+.intro__go::after{content:"";position:absolute;inset:-10px}
+.intro__go span{width:16px;height:16px;border-radius:50%;background:#92f25b;display:flex;align-items:center;justify-content:center}
+.intro__go svg{width:12px;height:12px;fill:none;stroke:#242424;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.intro__go:hover svg{transform:translate(1px,-1px)}
+.intro__go:focus-visible{outline:2px solid #242424;outline-offset:3px}
+.intro__still{position:absolute;max-width:none;opacity:0;transform:translateY(-100vh);transition:transform .7s cubic-bezier(.2,.9,.3,1.08),opacity .2s ease}
+.intro__still.is-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.intro__name.is-out{transform:none}.intro__still{transform:none}}
+</style>
+<script src="intro/intro.js?v=20261231a"></script>
 </head>
 <body>
 <noscript><p><a href="desktop/">Desktop</a> · <a href="mobile/">Mobile</a></p></noscript>
