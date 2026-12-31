@@ -37,14 +37,14 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(caseOn
 /* ================= СТРАНИЦЫ: Work / About, без переходов ================= */
 var page='home';
 I18N.apply();   // сохранённый русский — до того, как анимации разберут текст на буквы
-if(I18N.lang==='ru')document.title=I18N.t(location.hash==='#about'?'about':'work')+' — Dmitriy Umanchuk';
+if(window.SITE_HASH==='#about')document.title=I18N.t('about')+' — Dmitry Umanchuk';
 function layer(p){ return document.querySelector('.page[data-layer="'+p+'"]'); }
 /* название вкладки и адрес: Work / About / открытый кейс */
-var BRAND=' — Dmitriy Umanchuk', SLUGS=['fastforest','polygate','norven'];
+var BRAND=' — Dmitry Umanchuk', HOME_TITLE='Dmitry Umanchuk — Product Designer', SLUGS=['fastforest','polygate','norven'];
 function syncAddress(){
   var hash=caseOn?'#'+SLUGS[idx]:(page==='about'?'#about':'');
-  document.title=(caseOn?CASES[idx].t:I18N.t(page==='about'?'about':'work'))+BRAND;
-  try{ history.replaceState(null,'',hash||location.pathname+location.search); }catch(e){}
+  document.title=caseOn?CASES[idx].t+BRAND:(page==='about'?I18N.t('about')+BRAND:HOME_TITLE);
+  try{ history.replaceState(null,'',location.protocol==='file:'?(hash||location.pathname+location.search):window.SITE_ROOT+hash.slice(1)+location.search); }catch(e){}
 }
 /* фото About и заставки видео грузятся после первого экрана (или сразу, когда понадобились) */
 function loadAbout(){ [].forEach.call(document.querySelectorAll('img[data-src]'),function(im){ im.src=im.getAttribute('data-src'); im.removeAttribute('data-src'); }); }
@@ -431,7 +431,7 @@ function openCaseAt(i){
 /* ================= ЗАГРУЗОЧНЫЙ ЭКРАН (как на десктопе): ждём шрифты и картинки первой страницы, затем плавный выход и старт анимаций ================= */
 (function(){
   var L=document.getElementById('loader');
-  var first=location.hash==='#about'?'about':'home';
+  var first=window.SITE_HASH==='#about'?'about':'home';
   var need=first==='about'?[document.getElementById('about-photo')]:[].slice.call(document.querySelectorAll('#list .card__img img'));
   need=need.filter(Boolean);
   if(first==='about')loadAbout();
@@ -455,8 +455,9 @@ function openCaseAt(i){
 
 /* --- старт: какая страница открыта первой, та и запускается; перезагрузка сохраняет страницу --- */
 (function(){
-  if(location.hash==='#about')setPage('about'); else homeStart();
-  if(CASE_HASH.hasOwnProperty(location.hash))openCaseAt(CASE_HASH[location.hash]);
+  var start=window.SITE_HASH||'';
+  if(start==='#about')setPage('about'); else homeStart();
+  if(CASE_HASH.hasOwnProperty(start))openCaseAt(CASE_HASH[start]);
   root.classList.remove('start-about'); root.classList.remove('pre');
   window.addEventListener('hashchange',function(){
     if(CASE_HASH.hasOwnProperty(location.hash)){ openCaseAt(CASE_HASH[location.hash]); return; }

@@ -12,7 +12,7 @@
     s.src = base + path; s.onload = ok || null; s.onerror = fail || null;
     document.head.appendChild(s);
   }
-  function enter() { script('shared/js/route.js?v=20261231c'); }
+  function enter() { script('shared/js/route.js?v=20261231d'); }
   if (location.protocol === 'file:' || /[?&]site=/.test(location.search)) { enter(); return; }
 
   var OBJ = { w: 8.57, center: [-0.73, -0.75] };     // ширина и центр приставки в координатах 3D-сцены

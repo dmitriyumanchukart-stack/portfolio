@@ -1,4 +1,4 @@
-/* Единый переключатель версий. Подключается в root/index.html, desktop/index.html и mobile/index.html.
+/* Единый переключатель версий. Подключается в desktop/index.html, mobile/index.html и (через intro.js) в корневых страницах.
    Телефон (в любой ориентации) и планшет вертикально — mobile; планшет горизонтально и компьютер — desktop от 901px.
    На вертикальном планшете мобильная версия растягивается в 1.5 раза (см. mobile/index.html). */
 (function () {
@@ -14,15 +14,24 @@
     if (phone || (touch && h > w)) return 'mobile';
     return w >= DESKTOP_MIN ? 'desktop' : 'mobile';
   }
-  function go(side) { location.replace(base + side + '/' + (location.protocol === 'file:' ? 'index.html' : '') + location.hash); }
+  /* Видимые адреса: /, /about, /fastforest, /polygate, /norven (в корне лежат одноимённые .html).
+     Внутри сайта страница передаётся как #about и т.п. — это window.SITE_HASH. */
+  var ROUTES = ['about', 'fastforest', 'polygate', 'norven'];
+  var last = location.pathname.split('/').pop().replace(/\.html$/, '');
+  var asked = [location.hash.slice(1), last].filter(function (r) { return ROUTES.indexOf(r) >= 0; })[0];
+  var route = asked ? '#' + asked : '';
+  function go(side) { location.replace(base + side + '/' + (location.protocol === 'file:' ? 'index.html' : '') + route); }
+  /* в адресной строке остаётся чистый адрес; <base> сохраняет относительные пути файлов страницы */
+  function tidy() {
+    window.SITE_HASH = route; window.SITE_ROOT = base;
+    if (!here || location.protocol === 'file:') return;
+    var b = document.createElement('base'); b.href = location.href.split(/[?#]/)[0]; document.head.appendChild(b);
+    try { history.replaceState(null, '', base + route.slice(1) + location.search); } catch (e) {}
+  }
 
   /* Двойной клик по файлу (file://): страницы desktop/ и mobile/ открываются как есть, без переключения.
      Переключение работает с корня проекта (index.html) и на хостинге (https). */
-  if (location.protocol === 'file:' && here) return;
-
-  /* Перезагрузка страницы сайта тоже начинается с загрузочного экрана (он на корневой странице). */
-  var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  if (here && nav && nav.type === 'reload') { location.replace(base + location.search + location.hash); return; }
+  if (location.protocol === 'file:' && here) { tidy(); return; }
 
   /* Ручной выбор версии для проверки в браузере: открыть ...?site=mobile (или desktop).
      Запоминается на вкладку; ?site=auto возвращает автоматический выбор по ширине. */
@@ -31,10 +40,11 @@
     if (q) { if (q === 'auto') sessionStorage.removeItem('site'); else sessionStorage.setItem('site', q); }
     forced = sessionStorage.getItem('site') || '';
   } catch (e) { forced = q && q !== 'auto' ? q : ''; }
-  if (forced) { if (forced !== here) go(forced); return; }
+  if (forced) { if (forced !== here) go(forced); else tidy(); return; }
 
   var side = pick();
   if (side !== here) { go(side); return; }
+  tidy();
 
   var t;
   window.addEventListener('resize', function () {

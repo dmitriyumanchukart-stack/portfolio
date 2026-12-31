@@ -38,7 +38,7 @@ sqWatch(document.querySelector('.pixel'),19);
 
 /* ================= SOUND ON: фоновая музыка + волна ================= */
 I18N.apply();   // сохранённый русский — до того, как анимации разберут текст на буквы
-if(I18N.lang==='ru')document.title=I18N.t(location.hash==='#about'?'about':'work')+' — Dmitriy Umanchuk';
+if(window.SITE_HASH==='#about')document.title=I18N.t('about')+' — Dmitry Umanchuk';
 var snd=document.getElementById('snd');
 var audio=new Audio('../shared/audio/track.mp3'); audio.preload='auto';
 var paintSnd=(function(){
@@ -92,11 +92,11 @@ function show(p,side){ layers(p,side).forEach(function(l){ l.hidden=false; void 
 function hide(p,side){ layers(p,side).forEach(function(l){ l.classList.remove('is-on'); l.hidden=true; }); }
 function swapSide(side,p,old){ hide(old,side); show(p,side); }
 /* название вкладки и адрес: Work / About / открытый кейс */
-var BRAND=' — Dmitriy Umanchuk', SLUGS=['fastforest','polygate','norven'];
+var BRAND=' — Dmitry Umanchuk', HOME_TITLE='Dmitry Umanchuk — Product Designer', SLUGS=['fastforest','polygate','norven'];
 function syncAddress(){
   var hash=modalOpen?'#'+SLUGS[caseIdx]:(page==='about'?'#about':'');
-  document.title=(modalOpen?MODAL_CASES[caseIdx].t:I18N.t(page==='about'?'about':'work'))+BRAND;
-  try{ history.replaceState(null,'',hash||location.pathname+location.search); }catch(e){}
+  document.title=modalOpen?MODAL_CASES[caseIdx].t+BRAND:(page==='about'?I18N.t('about')+BRAND:HOME_TITLE);
+  try{ history.replaceState(null,'',location.protocol==='file:'?(hash||location.pathname+location.search):window.SITE_ROOT+hash.slice(1)+location.search); }catch(e){}
 }
 /* картинки кейсов грузятся после первого экрана (или сразу, если кейс открыли раньше) */
 var mediaLoaded=false;
@@ -677,7 +677,7 @@ function revealWords(el,opt){
   /* ждём конец загрузочного экрана (index.html вызывает __loadedRes), затем слова проявляются по очереди */
   var loaded=new Promise(function(r){ window.__loadedRes=r; setTimeout(r,12000); });
   /* «главная показана»: сразу, если открыли с неё; иначе — при первом переходе на неё. Анимации главной ждут именно этого */
-  var appEl=document.getElementById('app'), firstAbout=location.hash==='#about';
+  var appEl=document.getElementById('app'), firstAbout=window.SITE_HASH==='#about';
   var homeGo=new Promise(function(r){
     if(!firstAbout){ r(); return; }
     if(window.MutationObserver)new MutationObserver(function(m,o){ if(appEl.dataset.page==='home'){ o.disconnect(); r(); } }).observe(appEl,{attributes:true,attributeFilter:['data-page']});
@@ -890,11 +890,12 @@ function revealWords(el,opt){
 /* ---------- Перезагрузка сохраняет страницу: #about открывается сразу, без главной ---------- */
 (function(){
   var CASE_HASH={'#fastforest':0,'#polygate':1,'#norven':2};
-  function fromHash(){
-    if(CASE_HASH.hasOwnProperty(location.hash)){ window.__openCaseAt(CASE_HASH[location.hash]); return; }
+  function fromHash(h){
+    if(typeof h!=='string')h=location.hash;
+    if(CASE_HASH.hasOwnProperty(h)){ window.__openCaseAt(CASE_HASH[h]); return; }
     window.__closeCase();
-    var p=location.hash==='#about'?'about':'home'; if(p!==window.__getPage())window.__setPage(p);
+    var p=h==='#about'?'about':'home'; if(p!==window.__getPage())window.__setPage(p);
   }
-  fromHash();
+  fromHash(window.SITE_HASH||'');
   window.addEventListener('hashchange',fromHash);
 })();
