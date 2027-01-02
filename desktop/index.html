@@ -187,7 +187,10 @@ body{min-width:901px}
 .app .right .nav .tick-link{line-height:16px;color:#989898}
 .app .right .nav .tick-link:hover,.app .right .nav .tick-link.is-active{color:#242424}
 .app .nav .tick-mask,.app .nav .tick-roll>span{height:16px;line-height:16px}
-.app .right .touch.tick-link{left:0;top:0;right:auto;height:28px;align-items:center;gap:8px;padding:6px 6px 6px 13px;border-radius:73px;background:#242424;color:#fff;transform:translate(calc(40px*var(--s)),calc(40px*var(--s))) scale(var(--s));transform-origin:0 0}
+.app .right .touch.tick-link{left:0;top:0;right:auto;height:28px;align-items:center;gap:8px;padding:6px 6px 6px 13px;border-radius:73px;background:#242424;color:#fff;transform:translate(calc(40px*var(--s)),calc(40px*var(--s))) scale(var(--s)) translate(14px,14px) scale(var(--p,1)) translate(-14px,-14px);transform-origin:0 0}
+/* пока выкатывается: кружок с точкой растягивается в кнопку */
+.app .right .touch.tick-link.is-grow{box-sizing:border-box;overflow:hidden;white-space:nowrap}
+.app .right .touch.tick-link.is-grow .touch__ic{position:absolute;right:6px;top:6px}
 .app .right .touch.tick-link::after{display:none}
 .app .touch .tick-mask,.app .touch .tick-roll>span{height:16px;line-height:16px}
 .touch__ic{display:flex;width:16px;height:16px;border-radius:81px;background:#92f25b;align-items:center;justify-content:center;flex:none}
@@ -310,7 +313,7 @@ body{min-width:901px}
 
     <!-- About: карточки -->
     <div class="layer" data-layer="about" hidden>
-      <iframe class="carousel" id="about-column" src="components/about-cards.html?v=20261229i" title="Experience, capabilities and social links" scrolling="no"></iframe>
+      <iframe class="carousel" id="about-column" src="components/about-cards.html?v=20270102d" title="Experience, capabilities and social links" scrolling="no"></iframe>
     </div>
 
     <!-- общее для двух страниц -->
@@ -392,7 +395,7 @@ As a result, the platform makes the investor journey clearer and reduces the wor
 </div>
 <script src="js/background-dark.js?v=20261229i"></script>
 <script src="../shared/js/i18n.js?v=20261229i"></script>
-<script src="js/main.js?v=20261231g"></script>
+<script src="js/main.js?v=20270102d"></script>
 <script>
 /* без индикатора: ждём шрифты и первый экран, затем плавно проявляем сайт и запускаем анимацию стопки */
 (function(){

@@ -94,8 +94,8 @@ function T(x,s,px,top,lh){ var m=x.measureText(s), a=m.fontBoundingBoxAscent, d=
 /* подложка карточки: #F4F4F4 40% и внутренняя обводка 1px белым 37% */
 var DARK=false;
 /* цвета макета: светлый → тёмный */
-var NIGHT={'#242424':'#f2f2f2','#4e4e4e':'#c6c6c6','#989898':'#989898','label':'#6a6a6a'};
-function C(c){ return DARK?NIGHT[c]:(c==='label'?'#989898':c); }
+var NIGHT={'#242424':'#f2f2f2','#4e4e4e':'#c6c6c6','#989898':'#989898','desc':'#989898','label':'#6a6a6a'};
+function C(c){ return DARK?NIGHT[c]:(c==='label'?'#989898':c==='desc'?'#6a6a6a':c); }
 function cardBg(x,w,h,r){ if(DARK){ x.fillStyle='#202020'; x.fill(new Path2D(sqPath(w,h,[r,r,r,r]))); return; } x.fillStyle='rgba(244,244,244,.4)'; x.fill(new Path2D(sqPath(w,h,[r,r,r,r]))); x.save(); x.translate(.5,.5); x.strokeStyle='rgba(255,255,255,.37)'; x.lineWidth=1; x.stroke(new Path2D(sqPath(w-1,h-1,[r-.5,r-.5,r-.5,r-.5]))); x.restore(); }
 /* макет 1970:6950 (1280×832): колонка 513, отступ сверху 134, между карточками 32, радиус 40, поля 32 + 1px обводки */
 var CW=513, GAP=32, TOP=134, PAD=33;
@@ -117,7 +117,7 @@ function experiences(x){
   var ru=I18N.lang==='ru'; JOBS.forEach(function(j,i){ if(i)y+=24;
     font(x,600,16,-.16,C('#242424')); T(x,(ru?j[0].replace('Now','по н.в.'):j[0]).toLowerCase(),PAD,y,20); y+=20+4;
     font(x,500,14,0,C('#4e4e4e')); T(x,j[1].toLowerCase(),PAD,y,18); y+=18+16;
-    font(x,300,14,0,C('#989898')); wrap(x,(ru?I18N.jobs[i]:j[2]).toLowerCase(),CW-PAD*2).forEach(function(l){ T(x,l,PAD,y,18); y+=18; }); });
+    font(x,300,14,0,C('desc')); wrap(x,(ru?I18N.jobs[i]:j[2]).toLowerCase(),CW-PAD*2).forEach(function(l){ T(x,l,PAD,y,18); y+=18; }); });
   return y+PAD; }
 function capabilities(x){
   var y0=PAD+16+32; label(x,I18N.t('capabilities')); font(x,500,14,0,C('#242424'));

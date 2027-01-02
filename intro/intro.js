@@ -4,7 +4,7 @@
    Если с 3D что-то не так (слабый телефон, ошибка, долгая загрузка, тормоза): логотип, маленький лоадер и сразу сайт.
    Проверка: ?3d=1 показать приставку всё равно, ?3d=0 пройти как слабый телефон. */
 (function () {
-  var V = '20270102a';
+  var V = '20270102h';
   var SITE_V = '20261229i';
   var base = document.currentScript.src.replace(/intro\/intro\.js(\?.*)?$/, '');
 
@@ -27,7 +27,7 @@
   var TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
   var LITE = ['grain_n', 'plastic_n', 'anod_n', 'silicone_n', 'st_pop'];
   var busyUntil = Infinity;                            // пока приставка падает или нажали её кнопку, частота полная
-  var NOTE = 'By clicking the button, you confirm your consent to explore my projects and get to know me better. The Back button won\u2019t save you. ', END = 'Good luck!';
+  var NOTE = 'By clicking the button, you confirm your consent to explore my projects and get to\u00a0know me better. The Back button won\u2019t save you. ', END = 'Good luck!';
   var LABEL = 'Visit site';
 
   // та же развилка, что в shared/js/route.js: какая версия сайта откроется
@@ -41,10 +41,24 @@
   function background() {
     var mobile = side() === 'mobile';
     el.main.classList.toggle('intro--mobile', mobile);
-    if (!mobile) return;
+    if (!mobile) {
+      if (!bgAsked) { bgAsked = true; var im = new Image(); im.onload = im.onerror = showBg; im.src = base + 'desktop/assets/img/backgrounds/home-light.webp'; }
+      return;
+    }
     var phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
     window.UI_K = !phone && innerWidth >= 600 && innerHeight > innerWidth ? Math.min(innerWidth / 390, 1.5) : 1;   // как в mobile/index.html
-    if (!bgAsked) { bgAsked = true; script('mobile/js/background.js?v=' + SITE_V); }   // дальше он сам перерисовывается при resize
+    if (!bgAsked) { bgAsked = true; script('mobile/js/background.js?v=' + SITE_V, showBg, showBg); }   // дальше он сам перерисовывается при resize
+  }
+
+  function showBg() { requestAnimationFrame(function () { el.main.classList.add('is-bg'); }); }
+
+  // логотип показываем, когда картинка загружена, иначе он выскочит без анимации
+  function showLogo() {
+    var img = document.querySelector('.intro__logo');
+    var go = function () { requestAnimationFrame(function () {
+      img.classList.add('is-in');
+    }); };
+    return (img.decode ? img.decode().catch(function () {}) : Promise.resolve()).then(go);
   }
 
   function layout() {
@@ -59,6 +73,10 @@
     var u = width / OBJ.w;
     var infoTop = Math.min(ty, H - el.info.offsetHeight - 12);   // на низких окнах текст не уезжает за край
     cy = Math.min(cy, infoTop - 3 * u);                          // и приставка не наезжает на него
+    if (!portrait && H <= 500) {                                 // телефон боком: приставка целиком в окне, ремешок не задевает текст
+      u = Math.min(u, (infoTop - 8) / 7);
+      cy = infoTop - 3.6 * u;
+    }
     L = { u: u, cx: cx, cy: cy, left: Math.max(0, cx - 6 * u) };
     el.stage.style.left = L.left + 'px';
     el.stage.style.width = Math.min(W, cx + 7 * u) - L.left + 'px';
@@ -82,10 +100,7 @@
       '</main>';
     var q = function (s) { return document.querySelector(s); };
     el = { main: q('.intro'), stage: q('.intro__stage'), spin: q('.intro__spin'), info: q('.intro__info'), note: q('.intro__note span'), rest: q('.intro__note i'), go: q('.intro__go'), labels: document.querySelectorAll('.intro__roll>span'), dot: q('.intro__dot') };
-    el.go.addEventListener('click', function () { leave(180); });
-    // «резинка» при нажатии (на телефоне :active без этого не срабатывает)
-    el.go.addEventListener('pointerdown', function () { el.go.classList.add('is-press'); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { el.go.addEventListener(n, function () { el.go.classList.remove('is-press'); }); });
+    el.go.addEventListener('click', function () { leave(0); });
     el.stage.addEventListener('pointerdown', function () { if (busyUntil !== Infinity) busyUntil = Math.max(busyUntil, performance.now() + 1500); });
     layout();
     addEventListener('resize', layout);
@@ -197,7 +212,7 @@
     }).catch(function () {});
   }
 
-  // всё растворяется в фон, и сайт так же плавно проявляется из него; delay даёт кнопке отпружинить
+  // всё растворяется в фон, и сайт так же плавно проявляется из него
   function leave(delay) {
     if (leaving) return;
     leaving = true;
@@ -240,11 +255,12 @@
   function run() {
     build();
     visible().then(function () {
+      var logo = Promise.race([showLogo(), wait(1200)]).then(function () { return wait(reduced ? 0 : 1100); });
       var font = document.fonts ? document.fonts.load('16px "JetBrains Mono"').catch(function () {}) : Promise.resolve();
       var ready = Promise.race([load3d(), wait(9000).then(function () { return false; })]);
       var waiting = setTimeout(function () { el.spin.classList.add('is-on'); }, 400);   // 3D грузится: показываем лоадер
       // логотип успевает показаться до падения приставки
-      return Promise.all([ready, wait(reduced ? 0 : 300), Promise.race([font, wait(1200)])]).then(function (r) {
+      return Promise.all([ready, logo, Promise.race([font, wait(1200)])]).then(function (r) {
         clearTimeout(waiting);
         if (leaving) return;
         return r[0] ? show3d() : plain();

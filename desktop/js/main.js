@@ -694,8 +694,8 @@ function revealWords(el,opt){
   /* кнопки Work / About / Get in touch: «печатаются» по символам в такт появлению заголовка (чуть быстрее) */
   function navTypeIn(scope,waitP){
     if(!scope||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-    var links=[].slice.call(scope.querySelectorAll('.nav .tick-link, .touch'));
-    var seen=[]; links=links.filter(function(a){ var k=a.getAttribute('data-go')||'touch'; if(seen.indexOf(k)>=0)return false; seen.push(k); return true; });
+    var links=[].slice.call(scope.querySelectorAll('.nav .tick-link'));
+    var seen=[]; links=links.filter(function(a){ var k=a.getAttribute('data-go'); if(seen.indexOf(k)>=0)return false; seen.push(k); return true; });
     var items=[];
     links.forEach(function(a,li){
       var first=a.querySelector('.tick-roll > span'); if(!first||!first.animate)return;
@@ -718,6 +718,29 @@ function revealWords(el,opt){
   }
   function after150(p){ return Promise.all([(document.fonts&&document.fonts.ready)||Promise.resolve(),p]).then(function(){ return new Promise(function(r){ setTimeout(r,150); }); }); }
   navTypeIn(document.querySelector('#right'),after150(loaded));
+  /* Get in touch появляется как кнопка на экране загрузки: кружок выскакивает и резко выкатывается в кнопку */
+  (function(){
+    var a=document.querySelector('#right .touch'); if(!a||!a.animate)return;
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var ic=a.querySelector('.touch__ic'), labels=a.querySelectorAll('.tick-roll > span');
+    function frame(ms,step,done){ var t0=performance.now(); requestAnimationFrame(function next(now){ var t=Math.min(1,Math.max(0,(now-t0)/ms)); step(t); if(t<1)requestAnimationFrame(next); else if(done)done(); }); }
+    a.style.setProperty('--p','0');
+    after150(loaded).then(function(){
+      var to=a.offsetWidth, text=labels[0].textContent;
+      a.classList.add('is-grow'); a.style.width='28px'; labels[0].textContent=labels[1].textContent='';
+      frame(400,function(t){ var k=t-1, c=2.6; a.style.setProperty('--p',(1+(c+1)*k*k*k+c*k*k).toFixed(3)); },function(){
+        frame(560,function(t){
+          var k=t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2;
+          a.style.width=(28+(to-28)*k)+'px'; ic.style.transform='rotate('+720*k+'deg)';
+          labels[0].textContent=labels[1].textContent=text.slice(0,Math.round(text.length*k));
+        },function(){
+          a.classList.remove('is-grow'); a.style.width=''; ic.style.transform=''; a.style.removeProperty('--p');
+          var ru=document.documentElement.lang==='ru';
+          labels[0].textContent=labels[1].textContent=(ru!==/[а-яё]/i.test(text))?(ru?'Связаться':'Get in touch'):text;   /* язык могли переключить, пока кнопка ехала */
+        });
+      });
+    });
+  })();
   /* подпись над заголовком: печатается по символам, быстрее кнопок, стартует вместе с ними */
   (function(){
     var cap=document.querySelector('.left__desc'); if(!cap||!cap.animate)return;

@@ -6,6 +6,7 @@
   --page:#E4E4E5; --ink:#242424; --mut:#6A6A6A; --val:#4E4E4E; --key:#989898; --soft:#989898;
   --panel:#FFFFFF; --ph:#EDECEC; --nb:#F0F0F0; --card:rgba(244,244,244,.4); --ring:rgba(255,255,255,.37);
   --stub:#D9D9D9; --pill:rgba(222,222,222,.6); --g50:#F1EDEC;
+  --job:#6A6A6A; --open:#C6C6C6; --soc:#DADADA;
   --glass:rgba(26,26,26,.56); --btn:rgba(26,26,26,.32); --line:rgba(255,255,255,.08);
   --out:cubic-bezier(.22,1,.36,1);
   --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
@@ -14,6 +15,7 @@
   --page:#1B1B1B; --ink:#F2F2F2; --mut:#989898; --val:#C6C6C6; --key:#6A6A6A; --soft:#6A6A6A;
   --panel:#1B1B1B; --ph:#202020; --nb:#202020; --card:#202020; --ring:transparent;
   --stub:#2F2F2F; --pill:rgba(106,106,106,.12);
+  --job:#989898; --open:#989898; --soc:rgba(106,106,106,.12);
   --glass:rgba(32,32,32,.56); --btn:rgba(51,51,51,.32); --line:rgba(255,255,255,.04);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -21,7 +23,6 @@
 html{font-size:16px}
 /* значки со своими width/height в разметке масштабируются вместе с остальным */
 .soc svg{width:1.125rem;height:1.125rem}
-.mtouch svg{width:2rem;height:2rem}
 .nb svg{width:2.875rem;height:2.875rem}
 .cbt--theme svg{width:1.25rem;height:1.25rem}
 html{background:var(--page);-webkit-text-size-adjust:100%;scrollbar-width:none;-ms-overflow-style:none}
@@ -56,6 +57,7 @@ html.start-about .page--about{display:block!important}
 
 /* ---------- ГЛАВНАЯ (1931:7510) ---------- */
 .hero{padding:calc(8.5625rem + env(safe-area-inset-top,0)) .875rem 0}
+@media (max-width:340px){.hero .hero__t{font-size:1.75rem;line-height:2rem}}
 .hero__d{width:10.625rem;font-family:var(--mono);font-weight:400;font-size:.75rem;line-height:1rem;letter-spacing:-.04em;text-transform:uppercase;color:#6A6A6A}
 .hero__t{margin-top:1.5rem;max-width:22.125rem;font-weight:800;font-size:2rem;line-height:2.25rem;letter-spacing:-.04em;text-transform:lowercase;color:var(--ink)}
 .list{display:flex;flex-direction:column;gap:1rem;padding:4.375rem .875rem calc(3.875rem + env(safe-area-inset-bottom,0))}
@@ -86,11 +88,11 @@ html.start-about .page--about{display:block!important}
 .jobs{display:flex;flex-direction:column;gap:1.5rem;text-transform:lowercase}
 .job__y{font-weight:600;font-size:1rem;line-height:1.25rem;letter-spacing:-.01em;color:var(--ink)}
 .job__c{margin-top:.25rem;font-weight:500;font-size:.875rem;line-height:1.125rem;color:var(--val)}
-.job__d{margin-top:1rem;font-weight:300;font-size:.875rem;line-height:1.125rem;color:#989898}
+.job__d{margin-top:1rem;font-weight:300;font-size:.875rem;line-height:1.125rem;color:var(--job)}
 .cols{display:grid;grid-template-columns:8.1875rem 1fr;column-gap:1.5rem;font-weight:500;font-size:.875rem;line-height:1.125rem;text-transform:lowercase;color:var(--ink)}
 .cols ul{display:flex;flex-direction:column;gap:.75rem}
 .soc{display:flex;flex-wrap:wrap;gap:.75rem}
-.soc a{display:flex;align-items:center;gap:.5rem;height:2.625rem;padding:0 .75rem;border-radius:1.3125rem;background:var(--pill);font-weight:500;font-size:.875rem;line-height:1.125rem;text-transform:lowercase;color:var(--ink)}
+.soc a{display:flex;align-items:center;gap:.5rem;height:2.625rem;padding:0 .75rem;border-radius:1.3125rem;background:var(--soc);font-weight:500;font-size:.875rem;line-height:1.125rem;text-transform:lowercase;color:var(--ink)}
 .soc svg{display:block;flex:none}
 
 /* ---------- МЕНЮ ---------- */
@@ -129,10 +131,11 @@ html.start-about .page--about{display:block!important}
 .menu.is-open .mlink.is-active .mdot{width:.5rem;margin-right:1rem;transform:none;opacity:1;
   transition:width .42s var(--out) calc(var(--d,0ms) + 60ms),margin .42s var(--out) calc(var(--d,0ms) + 60ms),transform .42s var(--out) calc(var(--d,0ms) + 60ms),opacity .25s ease calc(var(--d,0ms) + 60ms)}
 .menu__line{border:0;border-top:.0625rem solid var(--line);height:0;margin:-.0625rem 0 0;background:none;width:100%}
-.menu__cta{display:flex;flex-direction:column;gap:.625rem}
-.menu__cta p{font-family:"Plus Jakarta Sans",var(--sans);font-size:.75rem;line-height:1rem;letter-spacing:-.02em;text-transform:uppercase;color:var(--g50)}
-.mtouch{display:flex;align-items:flex-end;gap:.5rem;width:max-content;font-weight:500;font-size:1.875rem;line-height:2.125rem;letter-spacing:-.02em}
-.mtouch svg{display:block;flex:none}
+.menu__cta{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
+.menu__cta p{font-size:.8125rem;line-height:1.0625rem;word-spacing:.23em;text-transform:lowercase;color:var(--open)}
+.mtouch{display:flex;align-items:center;gap:.7025rem;padding:.5269rem .5269rem .5269rem 1.1415rem;border-radius:6.41rem;background:#242424;color:#fff;font-family:var(--mono);font-weight:400;font-size:1.0538rem;line-height:1.405rem;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
+.mtouch__ic{display:flex;align-items:center;justify-content:center;flex:none;width:1.405rem;height:1.405rem;border-radius:50%;background:#92F25B}
+.mtouch__ic svg{display:block;width:1.0538rem;height:1.0538rem}
 
 /* кнопка темы: солнце превращается в месяц */
 .cbt--theme svg{position:absolute;left:.8125rem;top:.8125rem;transition:transform .7s cubic-bezier(.34,1.4,.5,1),opacity .35s ease}
