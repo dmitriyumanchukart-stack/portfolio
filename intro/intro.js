@@ -4,7 +4,7 @@
    Если с 3D что-то не так (слабый телефон, ошибка, долгая загрузка, тормоза): логотип, маленький лоадер и сразу сайт.
    Проверка: ?3d=1 показать приставку всё равно, ?3d=0 пройти как слабый телефон. */
 (function () {
-  var V = '20261231c';
+  var V = '20270102a';
   var SITE_V = '20261229i';
   var base = document.currentScript.src.replace(/intro\/intro\.js(\?.*)?$/, '');
 
@@ -23,6 +23,10 @@
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var L = {}, el = {}, loader = null, leaving = false, bgAsked = false;
+  // телефоны и планшеты: картинки поверхностей вдвое меньше, а когда приставка успокоилась, рисуем 30 кадров в секунду вместо всех
+  var TOUCH = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  var LITE = ['grain_n', 'plastic_n', 'anod_n', 'silicone_n', 'st_pop'];
+  var busyUntil = Infinity;                            // пока приставка падает или нажали её кнопку, частота полная
   var NOTE = 'By clicking the button, you confirm your consent to explore my projects and get to know me better. The Back button won\u2019t save you. ', END = 'Good luck!';
   var LABEL = 'Visit site';
 
@@ -82,6 +86,7 @@
     // «резинка» при нажатии (на телефоне :active без этого не срабатывает)
     el.go.addEventListener('pointerdown', function () { el.go.classList.add('is-press'); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { el.go.addEventListener(n, function () { el.go.classList.remove('is-press'); }); });
+    el.stage.addEventListener('pointerdown', function () { if (busyUntil !== Infinity) busyUntil = Math.max(busyUntil, performance.now() + 1500); });
     layout();
     addEventListener('resize', layout);
   }
@@ -150,6 +155,8 @@
         if (leaving) return null;
         return window.UmanchukLoader.create(el.stage, {
           assets: base + 'intro/assets/', demoProgress: false, manual: true, center: OBJ.center,
+          lite: TOUCH ? LITE : null,
+          rest: TOUCH ? function () { return performance.now() > busyUntil; } : null,
           frame: function () { return { unit: L.u, cx: L.cx - L.left, cy: L.cy }; },
           onSlow: want3d === '1' ? null : function () { leave(0); }     // тормозит даже в низком разрешении
         });
@@ -171,6 +178,7 @@
     if (peek) { el.stage.style.transform = 'translateY(' + -(peek + 20) + 'px)'; el.stage.offsetWidth; el.stage.classList.add('is-moving'); }
     el.stage.classList.add('is-in'); el.stage.style.transform = '';
     loader.start();
+    busyUntil = performance.now() + 4500;              // падение и покачивание длятся 4 секунды
   }
 
   // пока виден экран, заранее скачиваем страницу сайта, её стили, скрипты и картинки

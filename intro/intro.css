@@ -52,6 +52,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e4e4e5}
   .intro__dot{right:8px;top:8px;width:28px;height:28px}
   .intro__go svg{width:20px;height:20px;stroke-width:.8}
 }
+/* телефон боком: логотип того же размера и на том же месте, что вертикально */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){.intro__logo{left:14px;top:14px;bottom:auto;width:40px}}
 @media (prefers-reduced-motion:reduce){.intro__go{transition:none}}
 .intro__br{display:none}
 @media (max-width:900px) and (orientation:portrait){.intro__br{display:inline}}

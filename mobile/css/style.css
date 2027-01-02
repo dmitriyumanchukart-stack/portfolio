@@ -97,6 +97,8 @@ html.start-about .page--about{display:block!important}
 .menu{position:fixed;left:.75rem;right:.75rem;top:calc(.75rem + env(safe-area-inset-top,0));z-index:30;color:#fff;
   background:var(--glass);-webkit-backdrop-filter:blur(1rem);backdrop-filter:blur(1rem);
   transform-origin:50% 0;clip-path:inset(0 0 calc(100% - 3.625rem) 0 round 1.25rem);will-change:clip-path;user-select:none;-webkit-user-select:none}
+/* телефон боком и планшет: меню не во всю ширину, а 440px по центру */
+@media (orientation:landscape),(min-width:600px){.menu{left:0;right:0;margin:0 auto;width:440px}}
 .menu__head{position:relative;display:flex;align-items:center;justify-content:space-between;height:3.625rem;padding:0 .375rem 0 1.25rem}
 .menu__btn{position:relative;display:flex;align-items:center;gap:1rem;height:3.625rem;flex:1;min-width:0}
 .menu__label{position:absolute;left:2.125rem;top:1.25rem;font-family:var(--mono);font-weight:400;font-size:.875rem;line-height:1.125rem;letter-spacing:-.04em;text-transform:uppercase;color:#fff;transition:opacity .2s ease,filter .2s ease}
@@ -156,7 +158,7 @@ html.start-about .page--about{display:block!important}
 .case__c{padding:2.5rem .75rem 6.625rem}
 .case__head{padding:0 .75rem;display:flex;flex-direction:column}
 .case__t{font-weight:700;font-size:2rem;line-height:2.25rem;letter-spacing:-.02em;text-transform:lowercase;color:var(--ink);white-space:nowrap}
-.case__d{margin-top:1rem;max-width:18.4375rem;font-size:.875rem;line-height:1.125rem;letter-spacing:-.01em;text-transform:lowercase;color:var(--mut)}
+.case__d{margin-top:1rem;font-size:.875rem;line-height:1.125rem;letter-spacing:-.01em;text-transform:lowercase;color:var(--mut)}
 .ln--sp>span{min-height:1.125rem}
 .case__rows{margin-top:3rem;display:flex;flex-direction:column;gap:.9375rem}
 .crow{display:flex;align-items:baseline;font-weight:600;font-size:.875rem;line-height:1.125rem;letter-spacing:-.01em;text-transform:lowercase;color:var(--val)}
